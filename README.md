@@ -2,13 +2,13 @@
 
 ![I Can't Get No Sleep](marketing/nexus/i-cant-get-no-sleep-header-sv-v2-1300x372.png)
 
-A Stardew Valley mod that lets you keep playing after 2AM. At 6AM, a new day begins and the game saves automatically.
+A Stardew Valley mod that lets you keep playing after 2 AM. At 6 AM, a new day begins and the game saves automatically. Progressive fatigue gradually reduces maximum energy and movement speed after all-nighters. The fatigue system, HUD gauge and countdown each have their own setting.
 
 By default, shipping-bin items are sold when you sleep or pass out from exhaustion. If you stay awake until 6AM, they remain in the bin, including after saving and reloading. An optional setting enables normal shipping and the sales screen at 6AM instead.
 
 ## Download and install
 
-Download **[ICGNS-1.3.0.zip](https://github.com/superbroche-s-organisation/I-Can-t-Get-No-Sleep/releases/download/v1.3.0/ICGNS-1.3.0.zip)** from the [v1.3.0 release](https://github.com/superbroche-s-organisation/I-Can-t-Get-No-Sleep/releases/tag/v1.3.0), or use the [ZIP included in this repository](releases/ICGNS-1.3.0.zip?raw=true). This is the compiled mod for installation and Nexus Mods uploads.
+Download **[ICGNS-2.0.0.zip](https://github.com/superbroche-s-organisation/I-Can-t-Get-No-Sleep/releases/download/v2.0.0/ICGNS-2.0.0.zip)** from the [v2.0.0 release](https://github.com/superbroche-s-organisation/I-Can-t-Get-No-Sleep/releases/tag/v2.0.0), or use the [ZIP included in this repository](releases/ICGNS-2.0.0.zip?raw=true). This is the compiled mod for installation and Nexus Mods uploads.
 
 GitHub also provides automatic **Source code (zip)** and **Source code (tar.gz)** downloads for development.
 
@@ -29,9 +29,9 @@ With **Generic Mod Config Menu** installed, open its mod options and select **I 
 | Enable mod | On | Turn off to restore normal 2AM pass-out, clock warnings and shipping. An ongoing save finishes first. |
 | Enable sunrise | On | Gradually brighten outdoors from 4AM to 6AM. Turn off to use another lighting mod. |
 | Sell shipping bin at 6AM | Off | Sell even when staying awake: normal fade, shipping summary/save, then fade back to your position. Empty bins use the normal save screen. |
-| Enable progressive fatigue (unreleased) | On | Apply fatigue after all-nighters. Turn off to remove the penalties and pause progress. |
-| Show fatigue bar (unreleased) | On | Purple gauge beside health/energy, hidden until fatigue level 1. Display only; fatigue penalties stay active when hidden. |
-| Show time until next fatigue level (unreleased) | On | Show the game time remaining in the gauge's hover tooltip. |
+| Enable progressive fatigue | On | Apply fatigue after all-nighters. Turn off to remove the penalties and pause progress. |
+| Show fatigue bar | On | Show a purple gauge beside health and energy from fatigue level 1. |
+| Show time until next fatigue level | On | Show the game time remaining in the gauge's hover tooltip. |
 
 Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping and fatigue. Each player chooses their sunrise, gauge and countdown settings. Farmhand gameplay preferences apply in their own saves.
 
@@ -58,7 +58,7 @@ The JSON above shows the defaults. Restart after editing it manually. Set `Enabl
 - Gradual outdoor sunrise from 4AM to 6AM, respecting clock speed and pauses.
 - Stay on the same Mines, Skull Cavern or Volcano Dungeon floor at 6AM, with your position and the floor's contents preserved.
 - Visible scene with localized saving text in the bottom-left during ordinary 6AM transitions; the scene briefly freezes while saving.
-- Optional Generic Mod Config Menu checkboxes for the mod, sunrise and dawn shipping.
+- Optional Generic Mod Config Menu checkboxes for the mod, sunrise, dawn shipping and fatigue.
 - Normal late-hour clock colors, without shaking or hourly fatigue bubbles.
 - Short morning notification: "6AM, a new day begins!"
 - English and French messages.
@@ -67,9 +67,9 @@ The native daily farm updates, exhaustion, combat, special overnight events, and
 
 Generated dungeon floors are kept during the current session. Quitting and reloading regenerates the floor, placing you at its entrance on the same level. Temporary event maps retain the game's normal fallback.
 
-## Progressive fatigue (unreleased)
+## Progressive fatigue
 
-The source now includes a cost for consecutive all-nighters; the published 1.3.0 ZIP does not include it yet. The first awake dawn starts a twelve-game-hour grace period. Fatigue begins at 6PM that day, then rises every twelve hours until you sleep.
+The first awake dawn starts a twelve-game-hour grace period. Fatigue begins at 6 PM that day, then rises every twelve hours until you sleep.
 
 | Time after the first awake dawn | Level | Maximum energy reduction | Speed reduction |
 | --- | --- | --- | --- |
@@ -119,6 +119,7 @@ Every new public release must include an installable `ICGNS-<version>.zip`, foll
 - [Player guide](docs/README.release.md)
 - [Changelog](CHANGELOG.md)
 - [Development notes in French](docs/DEVELOPMENT.fr.md)
+- [Nexus Mods description](marketing/nexus/description.md)
 - [Nexus header and source artwork](marketing/nexus/)
 - [YouTube thumbnail](marketing/youtube/)
 

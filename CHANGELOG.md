@@ -2,16 +2,15 @@
 
 Changes are listed from newest to oldest. Earlier versions were private development builds.
 
-## Unreleased
+## 2.0.0 — 2026-11-07
 
 ### Added
 
-- Added an optional purple fatigue gauge beside the native health/energy bars. It first appears at fatigue level 1, fills progressively up to the penalty caps at level 10, and shows the actual level and penalties on hover. `ShowFatigueBar` defaults to `true` and is a personal GMCM/JSON display setting; hiding it does not disable fatigue.
+- Progressive fatigue starts twelve game hours after the first all-nighter, at 6 PM. Each further twelve hours lowers maximum energy by another 10%, capped at 50%. Movement slows by 0.25 per level from level 3, capped at 2.
+- Added a purple fatigue gauge beside the native health and energy bars. It first appears at fatigue level 1, fills up to the penalty caps at level 10, and shows the actual level and penalties on hover. `ShowFatigueBar` is a personal setting and defaults to on.
 - Added an independent **Enable progressive fatigue** checkbox, on by default and controlled by the host in multiplayer. Turning it off removes penalties and pauses the counter. Ending a night with fatigue disabled clears it.
 - Added an optional countdown in the gauge's hover tooltip, on by default and based on in-game time.
-- Progressive fatigue starts twelve game hours after the first all-nighter (6PM). Each further twelve hours lowers maximum energy by another 10%, capped at 50%. Movement slows gently from level 3, by 0.25 speed per level, capped at 2.
-- Each player's fatigue is saved separately, survives awake dawns and reloads, and pauses while disconnected. Real overnight sleep or exhaustion resets it; optional dawn shipping does not count as sleep. Added a visible English/French fatigue effect and level notifications.
-- Added a game-independent fatigue test runner alongside game, gauge layout and GPU rendering checks. A live solo test also verified dawn saving and the fatigue toggle. Live multiplayer still needs verification.
+- Each player's fatigue is saved separately, survives awake dawns and reloads, and pauses while disconnected. Sleeping or passing out from genuine overnight exhaustion resets it. Added a visible fatigue effect and level notifications in English and French.
 
 ### Fixed
 
@@ -22,6 +21,10 @@ Changes are listed from newest to oldest. Earlier versions were private developm
 
 - Cache failed late-night NPC and animal paths by destination and search limit. Alternating between blocked routes now reuses both failures until their short retry windows expire.
 - Copy the quiet 6AM save's world and HUD textures on the GPU, avoiding a synchronous full-screen readback.
+
+### Validation
+
+- Passed 605 automated checks against the installed game and SMAPI libraries, including GPU rendering. A live solo test verified dawn saving and the fatigue toggle. Live multiplayer and the reported player's stutter remain to be verified in their respective setups.
 
 ## 1.3.0 — 2026-10-20
 

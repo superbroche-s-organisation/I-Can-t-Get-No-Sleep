@@ -1,8 +1,8 @@
 {
   "Name": "I Can't Get No Sleep",
   "Author": "Tom",
-  "Version": "1.3.0",
-  "Description": "Stay awake until 6AM with automatic new-day saving, optional dawn shipping and configurable sunrise.",
+  "Version": "2.0.0",
+  "Description": "Play past 2 AM and save at 6 AM. Includes configurable progressive fatigue, a fatigue gauge, sunrise, and optional dawn shipping.",
   "UniqueID": "Tom.ICGNS",
   "EntryDll": "ICGNS.dll",
   "MinimumApiVersion": "4.5.2",

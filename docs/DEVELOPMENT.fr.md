@@ -30,7 +30,7 @@ Les mini-bacs sont pris en compte : leur contenu invendu est transféré dans le
 ## Installation
 
 1. Fermez Stardew Valley.
-2. Après compilation, ouvrez `artifacts/ICGNS-1.3.0.zip` et extrayez le dossier **ICGNS** dans le dossier `Mods` du jeu (remplacez les fichiers d'une version précédente et conservez votre `config.json`).
+2. Après compilation, ouvrez `artifacts/ICGNS-2.0.0.zip` et extrayez le dossier **ICGNS** dans le dossier `Mods` du jeu. Si vous remplacez une version précédente, conservez votre `config.json`.
 3. Relancez le jeu avec SMAPI.
 
 Le dossier installé doit contenir :
@@ -92,7 +92,7 @@ Entre 2 h et 6 h, le cache conserve jusqu'à huit recherches de trajet infructue
 
 La sauvegarde discrète à 6 h copie la scène et le HUD sur le GPU. Les mesures et les scénarios testés avec les mods d'éclairage figurent dans le [récapitulatif de validation](recap-maj-fatigue/VALIDATION.md).
 
-## Fatigue progressive — en développement
+## Fatigue progressive
 
 Le premier passage à 6 h sans sommeil démarre un délai de 12 heures de jeu. Le palier 1 arrive donc à 18 h : −10 % d'énergie maximale. Un palier s'ajoute toutes les 12 h, jusqu'à −50 % d'énergie maximale au palier 5. La vitesse reste normale aux paliers 1 et 2, puis baisse par petites étapes de 0,25 à partir du palier 3, avec un plafond de −2. Le numéro du palier continue d'augmenter après ces plafonds.
 
@@ -114,7 +114,7 @@ dotnet run --project tests/fatigue-logic/ICGNS.Fatigue.Tests.csproj --configurat
 
 Ces mêmes vérifications sont incluses dans le lanceur de tests complet. Elles couvrent les seuils, les pauses, les sauts d'horloge, minuit et 6 h, les plafonds, le sommeil, la sérialisation, les données invalides et la reprise après déconnexion. Elles ne valident pas l'API native ni le rendu en jeu.
 
-La branche a désormais été compilée avec les DLL de ce PC Windows. Les tests comprennent les règles de fatigue, les seuils/limites de la jauge, les positions dans les petits écrans et écrans partagés, la configuration et le rendu GPU avec les textures natives. Une partie réelle reste à faire avant publication : tester les deux modes de vente à l'aube, le sommeil après fatigue, un évanouissement réel, la sauvegarde/reprise, les bonus d'énergie et de vitesse, ainsi que deux joueurs aux habitudes de sommeil différentes (dont écran partagé). Vérifier la finesse réelle du ralentissement, l'icône, la jauge et son infobulle. Aucune nouvelle release publique n'a été produite.
+La version 2.0.0 est compilée avec les DLL du jeu et de SMAPI. Les tests couvrent les règles de fatigue, les seuils de la jauge, son placement, la configuration et le rendu GPU. Le passage à 6 h et la bascule du système de fatigue ont aussi été testés en solo. Le [récapitulatif de validation](recap-maj-fatigue/VALIDATION.md) liste les scénarios à vérifier en jeu, notamment le multijoueur et l'écran partagé.
 
 ## Compilation et vérifications
 

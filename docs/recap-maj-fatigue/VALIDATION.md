@@ -1,6 +1,6 @@
 # Validation — Mise à jour fatigue
 
-État au **7 novembre 2026** sur la branche `codex/progressive-fatigue`.
+État au **7 novembre 2026** pour les changements de `codex/progressive-fatigue` intégrés à la v2.0.0.
 
 ## Résultats vérifiés
 
@@ -14,7 +14,6 @@
 | Rendu de la barre | Contrôlé sur le GPU avec les cadres natifs ; aperçu des paliers 1, 5 et 10 inspecté visuellement. |
 | Partie réelle solo, dans un profil de test isolé | Sauvegarde à 6 h, apparition du malus à 18 h, texte du compte à rebours et bascule de la fatigue vérifiés. |
 | Partie réelle multijoueur ou écran partagé | À vérifier. |
-| Nouvelle release contenant la fatigue | Non publiée. |
 
 Les tests réussis sur les versions antérieures ne remplacent pas une validation de cette branche.
 
@@ -53,7 +52,7 @@ Commande utilisée pour la compilation complète et les contrôles, depuis la ra
 
 Cette commande compile contre les bibliothèques installées, exécute les contrôles complets et produit un paquet local dans `artifacts/`. Elle ne publie rien sur GitHub ou Nexus Mods.
 
-La branche conserve actuellement le numéro 1.3.0 pour les travaux non publiés. Un paquet local produit depuis ces sources diffère de la release publique 1.3.0 : il ne doit pas être présenté comme le paquet officiel existant, ni remplacer son fichier sous `releases/`.
+Le paquet officiel est versionné `ICGNS-2.0.0.zip`. Les anciens paquets 1.3.0 gardent leur propre historique.
 
 ## Scénarios à vérifier en solo
 
@@ -108,6 +107,6 @@ Les cases cochées ont été vérifiées dans le profil de test solo.
 - [ ] Vérifier que le rafraîchissement ne réapplique pas inutilement l'effet lorsqu'aucun malus ni bonus n'a changé.
 - [ ] Traiter séparément les rapports d'éclairage nocturne et de pêche après 2 h.
 
-## Avant une future publication
+## Paquet de release
 
-La publication reste en attente d'une demande explicite. Lorsqu'elle sera décidée, appliquer les [exigences du dépôt](../../AGENTS.md) : versions cohérentes, compilation avec les DLL réelles, tests complets, validation du paquet et ZIP installable vérifié commité avant le tag. Ne pas déplacer un ancien tag ou remplacer une ancienne archive pour y ajouter la fatigue.
+La procédure de release impose des versions cohérentes, une compilation avec les DLL réelles, des tests complets et la validation du ZIP installable avant le tag. [Exigences du dépôt](../../AGENTS.md)

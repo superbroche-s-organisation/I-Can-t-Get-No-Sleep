@@ -2,14 +2,14 @@
 
 ## Description
 
-Keep playing after 2AM. At 6AM, the next day begins and the game saves automatically. Stay where you are, including on Mines, Skull Cavern and Volcano Dungeon floors, with a gradual sunrise from 4AM to 6AM and saving text in the bottom-left while the scene briefly pauses.
+Keep playing after 2 AM. At 6 AM, the next day begins and the game saves automatically. Stay where you are, including in the Mines, Skull Cavern and Volcano Dungeon. Version 2.0 adds configurable progressive fatigue, a HUD gauge and a countdown to the next level.
 
 By default, items in the shipping bin are sold when you sleep or pass out from exhaustion. If you stay awake until 6AM, they remain in the bin for a later night, including after saving and reloading. Enable the optional dawn-shipping setting to sell them at 6AM with the normal sales screen and fades, then resume where you were.
 
 ## Download and installation
 
 1. Install SMAPI.
-2. Download the ICGNS release ZIP from the mod's Nexus Mods Files tab.
+2. Download `ICGNS-2.0.0.zip` from the [GitHub release](https://github.com/superbroche-s-organisation/I-Can-t-Get-No-Sleep/releases/tag/v2.0.0) or the mod's Nexus Mods Files tab when available.
 3. Extract the **ICGNS** folder into your Stardew Valley **Mods** folder.
 4. Launch the game through SMAPI.
 

@@ -36,7 +36,11 @@ Commit the verified `releases/ICGNS-<version>.zip` to `main`. In GitHub Actions,
 
 The workflow validates the ZIP against the tagged source files, attaches it, updates the release title and notes, and then removes any extra custom source ZIP from the release. GitHub's automatic source archives remain available. A different existing mod ZIP is never overwritten.
 
-## Current v1.3.0 package
+## Current v2.0.0 package
+
+`ICGNS-2.0.0.zip` adds configurable progressive fatigue, its HUD gauge and countdown, location-aware dawn music, and performance fixes for late-night pathfinding and dawn capture. It passed 605 automated checks with the installed game and SMAPI libraries, including GPU rendering. See the [release notes](../docs/RELEASE-2.0.0.md).
+
+## Existing v1.3.0 package
 
 `ICGNS-1.3.0.zip` adds the master switch, optional 6AM shipping with native fades/screens, and targeted late-night performance mitigations. It passed 508 checks against the actual Windows game and SMAPI libraries, including GPU rendering, and is validated before publication. The reported player's stutter still needs live confirmation; the exact cause was not identified from the report alone.
 

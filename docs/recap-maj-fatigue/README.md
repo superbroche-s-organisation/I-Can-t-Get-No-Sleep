@@ -10,7 +10,7 @@ Ce dossier est une nouvelle synthèse du travail présent dans le dépôt. Il ne
 
 ## État de la mise à jour
 
-La fatigue progressive est implémentée dans les sources, avec ses traductions et ses tests. Elle figure dans la section **Unreleased** du changelog ; le paquet public `ICGNS-1.3.0.zip` ne contient pas cette fonctionnalité.
+La fatigue progressive, sa jauge et le compte à rebours font partie de la version **2.0.0**. Les changements figurent dans le [changelog](../../CHANGELOG.md).
 
 La branche a été compilée contre les DLL réelles de Stardew Valley et SMAPI. Les vérifications incluent le rendu GPU, une sauvegarde à l'aube en solo et l'activation de la fatigue en jeu. Le multijoueur reste à valider en session réelle. Les détails sont dans [VALIDATION.md](VALIDATION.md).
 

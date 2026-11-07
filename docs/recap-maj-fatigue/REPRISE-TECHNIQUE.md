@@ -6,7 +6,7 @@
 
 Le travail de fatigue a été récupéré depuis GitHub après avoir été réalisé sur un autre PC. La branche part du correctif de musique matinale `b2585d7` et ajoute la fatigue dans le commit `b051170`.
 
-La dernière version publique décrite par ces sources est **1.3.0**. La fatigue et le correctif de musique matinale sont en attente de publication. La consigne actuelle est d'accumuler les correctifs avant une nouvelle version ; la reconstitution de ce dossier ne crée ni release, ni tag, ni nouveau paquet de mod publié.
+La version **2.0.0** regroupe la fatigue progressive et le correctif de musique matinale. Elle intègre la branche de développement sur `main`.
 
 Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356**, SMAPI **4.5.2**, sur Windows 11.
 
@@ -29,7 +29,7 @@ Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356
 | `tests/fatigue-logic/Program.cs` | Exécution et comptage des vérifications autonomes. |
 | `tests/RuntimeChecks.cs` | Inclut les vérifications de fatigue dans la suite complète. |
 | `tests/ICGNS.Tests.csproj` | Exclut le sous-dossier du lanceur autonome pour éviter une compilation en double. |
-| `README.md`, `docs/README.release.md`, `docs/DEVELOPMENT.fr.md`, `CHANGELOG.md` | Documentation et historique de la fonctionnalité non publiée. |
+| `README.md`, `docs/README.release.md`, `docs/DEVELOPMENT.fr.md`, `CHANGELOG.md` | Documentation et historique de la fonctionnalité. |
 
 ## Modèle de progression
 
