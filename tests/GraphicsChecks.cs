@@ -87,9 +87,7 @@ internal static class GraphicsChecks
                 // Exercise the actual mod scene-copy pass with the native output,
                 // including its alpha. A clear dawn has visible RGB but zero alpha.
                 Color[] savedPixels = new Color[32 * 32];
-                output.GetData(savedPixels);
-                using Texture2D snapshot = new(device, 32, 32);
-                snapshot.SetData(savedPixels);
+                using RenderTarget2D snapshot = DawnPresentation.CopyOnGpu(output, batch);
                 device.SetRenderTarget(output);
                 device.Clear(Color.Black);
                 DawnPresentation.DrawScene(batch, snapshot, output.Bounds);
@@ -99,6 +97,15 @@ internal static class GraphicsChecks
                 check(savedScene.R == previous.R && savedScene.G == previous.G && savedScene.B == previous.B,
                     "The dawn save display must retain the rendered world's visible RGB regardless of its alpha.");
             }
+            Color hud = new(42, 25, 53, 110);
+            device.SetRenderTarget(output);
+            device.Clear(hud);
+            using RenderTarget2D hudSnapshot = DawnPresentation.CopyOnGpu(output, batch);
+            device.SetRenderTarget(null);
+            Color[] hudPixels = new Color[32 * 32];
+            hudSnapshot.GetData(hudPixels);
+            check(hudPixels.All(color => color == hud), "The GPU copy must preserve translucent HUD pixels exactly.");
+            FatigueHudGraphicsChecks.Run(game, gamePath, batch, pixel, check);
         }
         finally
         {

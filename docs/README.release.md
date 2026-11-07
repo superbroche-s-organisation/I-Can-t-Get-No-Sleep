@@ -26,8 +26,11 @@ If **Generic Mod Config Menu** is installed, open its mod options and select **I
 | Enable mod | On | The first option. Uncheck to restore normal 2AM pass-out, clock warnings and shipping. An ongoing day/save transition finishes first. |
 | Enable sunrise | On | Brightens outdoor lighting from 4AM to 6AM. Uncheck when another mod handles dawn. |
 | Sell shipping bin at 6AM | Off | Sells even when staying awake, using the normal fade, sales summary and save, then fades back to your position. Empty bins use the normal save screen. |
+| Enable progressive fatigue | On | Applies fatigue after all-nighters. Turn off to remove penalties and pause progress. |
+| Show fatigue bar | On | Shows a purple fatigue gauge beside health/energy from level 1. Hiding it does not remove fatigue penalties. Personal display setting. |
+| Show time until next fatigue level | On | Displays the remaining game time when hovering over the gauge. Personal display setting. |
 
-Changes apply without restarting. In multiplayer, the host controls the mod switch and dawn shipping; each player chooses sunrise independently. Farmhand gameplay preferences apply in their own saves.
+Changes apply without restarting. In multiplayer, the host controls the mod switch, dawn shipping and fatigue. Each player chooses their sunrise, gauge and countdown settings. Farmhand gameplay preferences apply in their own saves.
 
 To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod handle sunrise, uncheck the option. Without GMCM, launch the game once with ICGNS and close it. In `Mods/ICGNS/config.json`, set:
 
@@ -35,7 +38,10 @@ To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod handle s
 {
   "EnableMod": true,
   "EnableSunrise": true,
-  "SellAt6AM": false
+  "SellAt6AM": false,
+  "EnableFatigue": true,
+  "ShowFatigueBar": true,
+  "ShowFatigueCountdown": true
 }
 ```
 
@@ -50,8 +56,8 @@ The JSON shows the defaults. Restart after editing it manually. Set `EnableSunri
 - Adds gradual outdoor sunrise between 4AM and 6AM, respecting time speed and pauses.
 - Preserves your exact position and the occupied floor's contents in the Mines, Skull Cavern and Volcano Dungeon when 6AM arrives.
 - Keeps ordinary 6AM transitions visible with the game's localized saving text in the bottom-left; the scene briefly freezes during saving. Special overnight events and required level-up menus retain their native screens.
-- Adds optional Generic Mod Config Menu checkboxes for the mod, sunrise and dawn shipping, with English/French labels.
-- Limits repeated failed standard NPC/animal path searches during extended nights and reduces extra rendering for the quiet save.
+- Adds optional Generic Mod Config Menu checkboxes for the mod, sunrise, dawn shipping and fatigue, with English and French labels.
+- Limits repeated failed standard NPC and animal path searches during extended nights. Captures the scene on the GPU for the quiet save at 6AM.
 - Removes the late-hour red clock, shaking clock, and hourly fatigue bubbles.
 - Shows a short morning message: "6AM, a new day begins!"
 - Includes English and French messages.
@@ -65,7 +71,9 @@ After your first all-nighter ends at 6AM, you have twelve game hours before fati
 - Level 4: 40% less maximum energy and 0.50 less speed.
 - Level 5 onward: maximum energy reduction is capped at 50%; speed continues to decrease gently by 0.25 per level, up to a maximum reduction of 2.
 
-The Fatigue effect displays your current level. Sleeping in a bed or passing out from genuine overnight exhaustion resets it. Dawn shipping and awake saves do not. Food does not cure fatigue, but can replenish energy within the reduced maximum. Each player's progress is saved separately and pauses while disconnected. Disabling the mod removes the effect and pauses the counter; completing a night with the mod disabled clears it.
+The Fatigue effect displays your current level. Sleeping in a bed or passing out from genuine overnight exhaustion resets it. Dawn shipping and awake saves preserve the counter. Food can replenish energy within the reduced maximum. Each player's progress is saved separately and pauses while disconnected. Disabling fatigue removes its effects and pauses the counter. Completing a night with fatigue disabled clears it.
+
+A purple **F** gauge appears next to the health and energy bars only after reaching fatigue level 1. It gradually fills up to level 10, when both penalties reach their caps. Hover over it to see the actual level, penalties and optional countdown, including levels above 10. Real sleep or disabling fatigue hides the gauge again.
 
 ## Requirements
 
@@ -77,7 +85,7 @@ No additional mod is required. Harmony is provided by SMAPI. **Generic Mod Confi
 
 ## Multiplayer
 
-Install the same ICGNS version on the host and every player's computer, including split-screen players. The host controls the master switch and dawn shipping. With default settings, shared shipping requires everyone online to sleep or pass out; separate wallets follow each player's sleep status. Optional dawn shipping sells online players' bins at 6AM regardless of sleep. Disconnected players' personal bins remain retained.
+Install the same ICGNS version on the host and every player's computer, including split-screen players. The host controls the master switch, dawn shipping and fatigue. With default settings, shared shipping requires everyone online to sleep or pass out; separate wallets follow each player's sleep status. Optional dawn shipping sells online players' bins at 6AM regardless of sleep. Disconnected players' personal bins remain retained.
 
 Multiplayer support is implemented, but a complete live multiplayer session has not yet been verified.
 
@@ -87,6 +95,6 @@ ICGNS patches the installed game's clock and day transition. If the expected cod
 
 The 6AM transition does not recover health or energy or charge rescue fees. Shops keep their usual opening hours. Occupied dungeon floors are retained during the session; after quitting and reloading, the game regenerates the same floor and you resume at its entrance. Temporary event maps keep the game's normal home fallback.
 
-The reported location-dependent stutter after 2AM still needs confirmation from the affected player. The update reduces repeated failed pathfinding and unnecessary buffer rendering; it does not claim the report's exact cause has been identified.
+The reported location-dependent stutter after 2AM still needs confirmation in the affected player's setup.
 
 Before uninstalling, sleep once and let shipping and saving finish. If you removed ICGNS while it was holding unsold items, reinstall it and load your save to recover them.

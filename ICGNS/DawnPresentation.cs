@@ -25,10 +25,9 @@ internal sealed class DawnPresentation : IDisposable
         try
         {
             // Read a completed frame, never the world while its overnight worker is changing it.
-            device.SetRenderTarget(null);
-            scene = Copy(screen, device);
+            scene = CopyOnGpu(screen, Game1.spriteBatch);
             if (game.uiScreen is { IsDisposed: false } ui)
-                hud = Copy(ui, device);
+                hud = CopyOnGpu(ui, Game1.spriteBatch);
         }
         catch
         {
@@ -80,18 +79,22 @@ internal sealed class DawnPresentation : IDisposable
             save.hasDrawn = true;
     }
 
-    private static Texture2D Copy(RenderTarget2D source, GraphicsDevice device)
+    internal static RenderTarget2D CopyOnGpu(RenderTarget2D source, SpriteBatch batch)
     {
-        Color[] pixels = new Color[source.Width * source.Height];
-        source.GetData(pixels);
-        Texture2D copy = new(device, source.Width, source.Height, false, SurfaceFormat.Color);
+        GraphicsDevice device = source.GraphicsDevice;
+        RenderTarget2D copy = new(device, source.Width, source.Height, false, SurfaceFormat.Color,
+            DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         try
         {
-            copy.SetData(pixels);
+            // A GPU copy avoids waiting for the previous frame and allocating a
+            // full-screen pixel array. Copy alpha as well as RGB for the HUD.
+            device.SetRenderTarget(copy);
+            DrawScene(batch, source, copy.Bounds);
             return copy;
         }
         catch
         {
+            device.SetRenderTarget(null);
             copy.Dispose();
             throw;
         }

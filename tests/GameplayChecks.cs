@@ -40,11 +40,19 @@ internal static class GameplayChecks
             check(clock.timeShakeTimer == 1234, "Disabled mode must not clear native clock shaking.");
             mod.State.Value.DawnStarted = true;
             check(GameplaySettings.Enabled, "Disabling during a transition must let the existing save finish safely.");
+            check(!GameplaySettings.FatigueEnabled, "Finishing an in-progress save after disabling the mod must not re-enable fatigue.");
             mod.State.Value.DawnStarted = false;
             check(!GameplaySettings.Enabled, "The master switch must take effect after the transition finishes.");
             mod.Config.EnableMod = true;
             GamePatches.BeforeClockDraw(clock);
             check(clock.timeShakeTimer == 0 && GamePatches.ClockShakeDuration() == 0, "Re-enabling must suppress clock warnings again.");
+            mod.Config.EnableFatigue = false;
+            check(!GameplaySettings.FatigueEnabled && GamePatches.ClockLimit() == 3000,
+                "Disabling fatigue must keep all-nighters available.");
+            mod.Config.EnableFatigue = true;
+            mod.Config.ShowFatigueBar = false;
+            mod.Config.ShowFatigueCountdown = false;
+            check(GameplaySettings.FatigueEnabled, "Personal display choices must not disable fatigue gameplay.");
 
             check(!SalePolicy.SellsAtDawn(true, false, 3000) && SalePolicy.SellsAtDawn(true, true, 3000),
                 "Only the enabled opt-in setting must authorize sales for an all-nighter.");

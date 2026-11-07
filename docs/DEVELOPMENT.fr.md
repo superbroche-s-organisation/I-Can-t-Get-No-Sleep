@@ -44,15 +44,18 @@ Aucun réglage n'est nécessaire. Le projet produit le ZIP dans son propre dossi
 
 ### Configuration
 
-Avec **Generic Mod Config Menu**, ouvrez les options des mods et sélectionnez **I Can't Get No Sleep**. Trois cases apparaissent dans cet ordre :
+Avec **Generic Mod Config Menu**, ouvrez les options des mods et sélectionnez **I Can't Get No Sleep**. Les cases apparaissent dans cet ordre :
 
 | Option | Défaut | Effet |
 | --- | --- | --- |
 | Activer le mod | Activé | En tête de page. Décocher rétablit l'évanouissement à 2 h, les avertissements de l'horloge et la vente normale. Une sauvegarde déjà commencée se termine d'abord. |
 | Activer le lever du soleil | Activé | Éclairage progressif entre 4 h et 6 h. |
 | Vendre le bac d'expédition à 6 h | Désactivé | Vente, bilan et fondus natifs à 6 h, puis retour à la position conservée. |
+| Activer la fatigue progressive | Activé | Applique les malus après les nuits blanches. Désactiver retire l'effet et met le compteur en pause. |
+| Afficher la barre de fatigue | Activé | Jauge violette près de la vie et de l'énergie, visible dès le palier 1. Réglage personnel d'affichage uniquement. |
+| Afficher le temps avant le prochain palier | Activé | Affiche le temps de jeu restant au survol de la jauge. Réglage personnel. |
 
-Les changements s'appliquent sans redémarrer ; utilisez **Sauvegarder** pour les conserver. GMCM reste facultatif. En multijoueur, l'hôte décide de l'activation du mod et de la vente à 6 h ; le lever du soleil reste propre à chaque joueur. Les préférences de gameplay d'un invité s'appliquent à ses propres parties.
+Les changements s'appliquent sans redémarrer. Utilisez **Sauvegarder** pour les conserver. GMCM reste facultatif. En multijoueur, l'hôte décide de l'activation du mod, de la vente à 6 h et de la fatigue. Le lever du soleil, la jauge et le compte à rebours restent propres à chaque joueur.
 
 Sans GMCM, lancez une fois le jeu avec ICGNS puis fermez-le. Les réglages par défaut de `Mods/ICGNS/config.json` sont :
 
@@ -60,7 +63,10 @@ Sans GMCM, lancez une fois le jeu avec ICGNS puis fermez-le. Les réglages par d
 {
   "EnableMod": true,
   "EnableSunrise": true,
-  "SellAt6AM": false
+  "SellAt6AM": false,
+  "EnableFatigue": true,
+  "ShowFatigueBar": true,
+  "ShowFatigueCountdown": true
 }
 ```
 
@@ -76,15 +82,15 @@ Installez la même version chez l'hôte **et chez chaque joueur**, y compris en 
 - **Argent séparé** : chaque joueur vend s'il a accepté de dormir ou s'est évanoui. Les objets des joueurs éveillés ou déconnectés sont conservés.
 - Le lendemain commence lorsque tous les joueurs ont dormi, se sont évanouis ou atteint 6 h. Les dialogues de disponibilité et la sauvegarde utilisent la synchronisation native du jeu.
 - Annuler son choix de dormir rétablit le statut « éveillé ».
-- L'hôte contrôle `EnableMod` et `SellAt6AM`, avec synchronisation par les données natives du joueur hôte. Lorsque la vente à 6 h est activée, les bacs des joueurs connectés sont vendus à 6 h même sans sommeil. Les bacs personnels des joueurs déconnectés restent conservés.
+- L'hôte contrôle `EnableMod`, `SellAt6AM` et `EnableFatigue`, avec synchronisation par les données natives du joueur hôte. Lorsque la vente à 6 h est activée, les bacs des joueurs connectés sont vendus à 6 h même sans sommeil. Les bacs personnels des joueurs déconnectés restent conservés.
 
 Le support multijoueur est implémenté ; une session réelle à plusieurs reste à vérifier. Le mod respecte les pauses et la vitesse du temps du jeu. L'affichage de l'horloge d'**ItsStardewTime** est aussi adapté pour retirer sa couleur rouge tardive ; son contrôle de vitesse reste actif.
 
 ### Saccades après 2 h
 
-La protection ajoutée en 1.3.0 limite à une tentative par seconde les recherches natives de chemin identiques ayant échoué pour un PNJ ou animal entre 2 h et 6 h. Un changement de carte, de position, de destination, de limite de recherche, de date ou d'heure invalide l'échec mémorisé. Un changement de lieu, une nouvelle journée ou le retour au titre vident ce cache. Les trajets réussis, les monstres, les algorithmes à destination personnalisée, les événements et les recherches en journée restent inchangés. Le délai maximal avant de retenter après disparition d'un obstacle est d'une seconde.
+Entre 2 h et 6 h, le cache conserve jusqu'à huit recherches de trajet infructueuses par PNJ ou animal. Chaque couple destination et limite de recherche est mémorisé pour une seconde au maximum. Un changement de carte, de position, de date ou d'heure invalide les échecs de l'acteur. Changer de lieu, commencer une journée ou revenir au titre vide le cache. Le test de régression alterne deux destinations inaccessibles avec le moteur de recherche de chemin du jeu.
 
-Le rendu supplémentaire nécessaire à la sauvegarde discrète est limité au dernier intervalle avant 6 h et n'est pas demandé avec la vente native. Le test synthétique utilise le véritable pathfinder du jeu pour vérifier qu'une série de demandes bloquées ne relance pas la recherche complète à chaque fois. Sans journal, lieu ou liste de mods du joueur concerné, la cause exacte des saccades signalées reste non confirmée ; ce sont des mesures ciblées à faire retester dans sa partie.
+La sauvegarde discrète à 6 h copie la scène et le HUD sur le GPU. Les mesures et les scénarios testés avec les mods d'éclairage figurent dans le [récapitulatif de validation](recap-maj-fatigue/VALIDATION.md).
 
 ## Fatigue progressive — en développement
 
@@ -96,6 +102,10 @@ Le premier passage à 6 h sans sommeil démarre un délai de 12 heures de jeu. L
 
 L'effet natif `Tom.ICGNS/Fatigue` utilise une durée infinie et est réappliqué après une nuit blanche. Le calcul restitue d'abord son propre malus pour ne jamais le multiplier lors des rafraîchissements. La capacité normale inclut les autres bonus ; aucune statistique de base n'est modifiée. Une baisse du plafond limite l'énergie actuelle sans remonter une énergie négative. Les messages et le nom de l'effet sont traduits en français et en anglais.
 
+`FatigueBar` dessine une jauge violette **F** avec les cadres natifs, à gauche de la vie lorsqu'elle est visible, sinon à gauche de l'énergie. Le postfix de `Game1.drawHUD` utilise le batch et les coordonnées d'interface natifs ; il respecte les événements, les transitions, les captures de carte et le masquage du HUD. L'état affiché est mis en cache par `Fatigue.Refresh`, propre à chaque écran : aucun décodage des données de sauvegarde n'est ajouté à chaque image.
+
+La jauge reste cachée pendant le délai de grâce et apparaît à partir du palier 1. Son remplissage suit les minutes accumulées, avec un maximum au palier 10. Le survol donne le vrai palier et les malus, même au-delà de 10, et `ShowFatigueCountdown` ajoute le temps de jeu restant. Ce réglage et `ShowFatigueBar` sont personnels. `EnableFatigue` retire l'effet et suspend le compteur lorsqu'il est désactivé. Une nuit terminée avec la fatigue désactivée efface le compteur. Les trois réglages sont activés par défaut. Le rafraîchissement de début de journée intervient après le marquage de la transition comme prête afin de rétablir l'effet et son affichage avant la reprise.
+
 Vérification possible sans jeu installé :
 
 ```powershell
@@ -104,7 +114,7 @@ dotnet run --project tests/fatigue-logic/ICGNS.Fatigue.Tests.csproj --configurat
 
 Ces mêmes vérifications sont incluses dans le lanceur de tests complet. Elles couvrent les seuils, les pauses, les sauts d'horloge, minuit et 6 h, les plafonds, le sommeil, la sérialisation, les données invalides et la reprise après déconnexion. Elles ne valident pas l'API native ni le rendu en jeu.
 
-À vérifier avec le jeu avant publication : compiler et exécuter `Build.ps1 -RunTests`, puis tester les deux modes de vente à l'aube, le sommeil après fatigue, un évanouissement réel, la sauvegarde/reprise, les bonus d'énergie et de vitesse, ainsi que deux joueurs aux habitudes de sommeil différentes (dont écran partagé). Vérifier la finesse réelle du ralentissement, l'icône et l'infobulle. Le PC utilisé pour cette modification ne contient pas le jeu : aucune nouvelle DLL ni release installable n'a été produite.
+La branche a désormais été compilée avec les DLL de ce PC Windows. Les tests comprennent les règles de fatigue, les seuils/limites de la jauge, les positions dans les petits écrans et écrans partagés, la configuration et le rendu GPU avec les textures natives. Une partie réelle reste à faire avant publication : tester les deux modes de vente à l'aube, le sommeil après fatigue, un évanouissement réel, la sauvegarde/reprise, les bonus d'énergie et de vitesse, ainsi que deux joueurs aux habitudes de sommeil différentes (dont écran partagé). Vérifier la finesse réelle du ralentissement, l'icône, la jauge et son infobulle. Aucune nouvelle release publique n'a été produite.
 
 ## Compilation et vérifications
 

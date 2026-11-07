@@ -20,12 +20,14 @@ internal static class FatigueChecks
         clock = clock.Advance(FatigueProgress.Minute(42, 1800));
         check(clock.Level == 1 && clock.EnergyPenalty(270) == 27 && clock.SpeedPenalty == 0,
             "At 6 PM after the first all-nighter, lose 10% maximum energy and no speed.");
+        check(clock.MinutesUntilNextLevel == 720 && clock.Advance(clock.LastMinute + 520).MinutesUntilNextLevel == 200,
+            "The countdown must show the remaining game minutes until the next fatigue threshold.");
         check(clock.Advance(FatigueProgress.Minute(42, 1800)) == clock,
             "Repeated ticks and paused menus must not add fatigue.");
         clock = clock.Advance(FatigueProgress.Minute(42, 2950));
-        check(clock.Level == 1, "At 5:50 AM the second twelve-hour interval isn't complete.");
+        check(clock.Level == 1 && clock.MinutesUntilNextLevel == 10, "At 5:50 AM the next level is ten minutes away.");
         clock = FatigueProgress.FinishNight(clock, true, false, true, FatigueProgress.Minute(42, 3000))!.Value;
-        check(clock.Level == 2 && clock.EnergyPenalty(270) == 54 && clock.SpeedPenalty == 0,
+        check(clock.Level == 2 && clock.MinutesUntilNextLevel == 720 && clock.EnergyPenalty(270) == 54 && clock.SpeedPenalty == 0,
             "A second all-nighter must retain progress and reach level two at dawn.");
         check(clock.Advance(FatigueProgress.Minute(43, 600)) == clock,
             "The 3000-to-0600 date rollover must not double count a night.");
@@ -82,7 +84,7 @@ internal static class FatigueChecks
         foreach (string? invalid in new[] { null, "", "garbage", "1", "1|2|3", "-1|20", "20|-1", "9223372036854775807|0", "1|9223372036854775808" })
             check(FatigueProgress.Parse(invalid) is null, "Malformed saved progress must be ignored safely: " + invalid);
         FatigueProgress saturated = new((long)int.MaxValue * 720, dawn);
-        check(saturated.Advance(dawn + 720).Level == int.MaxValue,
+        check(saturated.Advance(dawn + 720).Level == int.MaxValue && saturated.MinutesUntilNextLevel is null,
             "A very large saved counter must saturate without wrapping to negative fatigue.");
         CultureInfo original = CultureInfo.CurrentCulture;
         try

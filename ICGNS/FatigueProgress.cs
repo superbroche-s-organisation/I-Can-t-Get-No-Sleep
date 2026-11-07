@@ -9,6 +9,7 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
     private const long MaximumMinutes = (long)int.MaxValue * MinutesPerLevel;
 
     internal int Level => (int)(AwakeMinutes / MinutesPerLevel);
+    internal int? MinutesUntilNextLevel => Level == int.MaxValue ? null : MinutesPerLevel - (int)(AwakeMinutes % MinutesPerLevel);
     internal int EnergyReductionPercent => Math.Min(Level, 5) * 10;
     internal float SpeedPenalty => Math.Min(Math.Max(Level - 2, 0), 8) * 0.25f;
 
@@ -44,10 +45,11 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
 
     internal static FatigueProgress? Parse(string? value)
     {
-        string[]? parts = value?.Split('|');
-        if (parts?.Length != 2
-            || !long.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out long minutes)
-            || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out long last)
+        ReadOnlySpan<char> data = value.AsSpan();
+        int separator = data.IndexOf('|');
+        if (separator < 0
+            || !long.TryParse(data[..separator], NumberStyles.None, CultureInfo.InvariantCulture, out long minutes)
+            || !long.TryParse(data[(separator + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out long last)
             || minutes > MaximumMinutes)
             return null;
         return new FatigueProgress(minutes, last);

@@ -29,8 +29,11 @@ With **Generic Mod Config Menu** installed, open its mod options and select **I 
 | Enable mod | On | Turn off to restore normal 2AM pass-out, clock warnings and shipping. An ongoing save finishes first. |
 | Enable sunrise | On | Gradually brighten outdoors from 4AM to 6AM. Turn off to use another lighting mod. |
 | Sell shipping bin at 6AM | Off | Sell even when staying awake: normal fade, shipping summary/save, then fade back to your position. Empty bins use the normal save screen. |
+| Enable progressive fatigue (unreleased) | On | Apply fatigue after all-nighters. Turn off to remove the penalties and pause progress. |
+| Show fatigue bar (unreleased) | On | Purple gauge beside health/energy, hidden until fatigue level 1. Display only; fatigue penalties stay active when hidden. |
+| Show time until next fatigue level (unreleased) | On | Show the game time remaining in the gauge's hover tooltip. |
 
-Changes apply without restarting; select **Save** to keep them. GMCM is optional. In multiplayer, the host controls **Enable mod** and **Sell shipping bin at 6AM**; sunrise is personal. Farmhand gameplay preferences apply in their own saves.
+Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping and fatigue. Each player chooses their sunrise, gauge and countdown settings. Farmhand gameplay preferences apply in their own saves.
 
 To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control sunrise, uncheck this option. Without GMCM, launch the game once with ICGNS, close it, then edit `Mods/ICGNS/config.json`:
 
@@ -38,7 +41,10 @@ To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control 
 {
   "EnableMod": true,
   "EnableSunrise": true,
-  "SellAt6AM": false
+  "SellAt6AM": false,
+  "EnableFatigue": true,
+  "ShowFatigueBar": true,
+  "ShowFatigueCountdown": true
 }
 ```
 
@@ -74,21 +80,23 @@ The source now includes a cost for consecutive all-nighters; the published 1.3.0
 | 60 hours | 5 | 50% | 0.75 |
 | Each further 12 hours | +1 | Capped at 50% | Another 0.25, capped at 2 |
 
-The visible **Fatigue** effect shows your level. Bed sleep or a genuine overnight exhaustion pass-out resets it; the synthetic 6AM transition and dawn shipping do not. Food can refill energy up to the reduced maximum, but does not clear fatigue. Penalties use the normal maximum including other buffs, without permanently changing your base stats. Removing fatigue does not itself grant energy; sleeping uses the game's normal recovery.
+The visible **Fatigue** effect shows your level. An optional purple **F** gauge appears beside the native health and energy bars from level 1. It fills between thresholds and reaches full at level 10, when both penalties are capped. Hover to see the actual level, penalties and optional countdown in game hours and minutes, including levels above 10. The gauge disappears after real sleep or when fatigue is disabled.
 
-Progress is saved per player, including split-screen players. Reloading preserves the level and partial twelve-hour interval; disconnected players do not accumulate additional fatigue. Disabling the mod removes the effect and pauses the counter; finishing a night with the mod disabled clears it. Existing saves start tracking from their first all-nighter with this feature installed.
+Bed sleep or a genuine overnight exhaustion pass-out resets fatigue; the synthetic 6AM transition and dawn shipping do not. Food can refill energy up to the reduced maximum, but does not clear fatigue. Penalties use the normal maximum including other buffs, without permanently changing your base stats. Removing fatigue does not itself grant energy; sleeping uses the game's normal recovery.
 
-The fatigue rules have standalone tests. Compiling the full mod and verifying the native effects, saves and multiplayer behavior still require the installed game; no new installable release has been built for this feature.
+Progress is saved per player, including split-screen players. Reloading preserves the level and partial twelve-hour interval. The counter pauses while disconnected. Disabling fatigue or the whole mod removes its effect and pauses progress. Finishing a night with fatigue disabled clears the counter. Existing saves start tracking from their first all-nighter with this feature installed.
+
+The fatigue rules have standalone tests. The Windows game checks cover native GPU rendering, a live solo dawn save, the first fatigue threshold and switching fatigue off and back on. Live multiplayer behavior still needs verification.
 
 ## Multiplayer
 
-Install the same version on the host and every player's computer, including split-screen players. The host controls the mod switch and dawn shipping. With default settings and shared money, shipping requires all online players to sleep or pass out; separate wallets follow each player's sleep status. Enabling dawn shipping sells online players' bins at 6AM even if they stayed awake; disconnected players' personal bins remain retained. A complete live multiplayer session still needs verification.
+Install the same version on the host and every player's computer, including split-screen players. The host controls the mod switch, dawn shipping and fatigue. With default settings and shared money, shipping requires all online players to sleep or pass out; separate wallets follow each player's sleep status. Enabling dawn shipping sells online players' bins at 6AM even if they stayed awake; disconnected players' personal bins remain retained. A complete live multiplayer session still needs verification.
 
 ## Late-night performance
 
-During extended nights, identical failed standard NPC/animal path searches retry at most once per second; successful paths, combat AI and custom endpoint algorithms are untouched. The quiet save also uses less forced world-buffer rendering. A synthetic test exercises the installed game's pathfinder to verify that repeated identical failures avoid repeated full searches.
+During extended nights, failed standard NPC and animal path searches are cached per destination and search limit for up to one second, including when the same character alternates between blocked destinations. The quiet 6AM save copies the current scene and HUD on the GPU to avoid reading full-screen textures back into CPU memory.
 
-The reported stutter after 2AM could not be reproduced without the affected player's log, location or mod list. These are targeted mitigations; that player's case still needs confirmation.
+The pathfinding test uses the installed game's pathfinder and alternates two blocked destinations. The original player's location-dependent stutter still needs confirmation in their setup.
 
 ## Build from source
 
