@@ -44,9 +44,9 @@ public sealed class ModEntry : Mod
         {
             IntegrateTimeDisplay(harmony);
             ConfigMenuIntegration.Register(helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu"),
-                ModManifest, () => Config, () => { Config = new ModConfig(); GameplaySettings.Publish(Config); },
-                () => { helper.WriteConfig(Config); GameplaySettings.Publish(Config); },
-                key => helper.Translation.Get(key).ToString(), () => GameplaySettings.Publish(Config));
+                ModManifest, () => Config, () => { Config = new ModConfig(); ApplyGameplaySettings(); },
+                () => { helper.WriteConfig(Config); ApplyGameplaySettings(); },
+                key => helper.Translation.Get(key).ToString(), ApplyGameplaySettings);
         };
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
@@ -58,6 +58,13 @@ public sealed class ModEntry : Mod
         };
         helper.Events.Multiplayer.PeerConnected += (_, _) => Monitor.Log(helper.Translation.Get("multiplayer"), LogLevel.Info);
         helper.Events.Player.Warped += (_, _) => LateNightPathfinding.Reset();
+    }
+
+    private void ApplyGameplaySettings()
+    {
+        GameplaySettings.Publish(Config);
+        if (Context.IsWorldReady)
+            Fatigue.Value.Refresh();
     }
 
     private static HarmonyMethod Patch(string name) => new(typeof(GamePatches), name);

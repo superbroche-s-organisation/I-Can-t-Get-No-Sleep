@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -39,12 +40,12 @@ internal static class FatigueBar
 
     internal static void AfterDrawHud(Game1 __instance, bool __runOriginal)
     {
-        if (!__runOriginal || !Context.IsWorldReady || !GameplaySettings.Enabled || Game1.eventUp
+        if (!__runOriginal || !Context.IsWorldReady || Game1.eventUp
             || Game1.farmEvent is not null || Game1.newDay || Game1.showingEndOfNightStuff || __instance.takingMapScreenshot)
             return;
         ModEntry mod = ModEntry.Instance;
         FatigueProgress? saved = mod.Fatigue.Value.Progress;
-        if (!IsVisible(mod.Config.ShowFatigueBar, saved))
+        if (!IsVisible(mod.Config.ShowFatigueBar, saved) || !GameplaySettings.FatigueEnabled)
             return;
         FatigueProgress progress = saved!.Value;
         Rectangle safeArea = Game1.graphics.GraphicsDevice.Viewport.GetTitleSafeArea();
@@ -57,12 +58,22 @@ internal static class FatigueBar
 
         DrawGauge(Game1.spriteBatch, Game1.mouseCursors, Game1.staminaRect, bounds, Fill(progress));
         if (bounds.Contains(Game1.getOldMouseX(), Game1.getOldMouseY()))
+            IClickableMenu.drawHoverText(Game1.spriteBatch, Tooltip(progress, mod.Config.ShowFatigueCountdown, mod.Helper.Translation), Game1.smallFont);
+    }
+
+    private static string Tooltip(FatigueProgress progress, bool showCountdown, ITranslationHelper translation)
+    {
+        string label = translation.Get("fatigue.name", new { level = progress.Level });
+        string effects = translation.Get("fatigue.description",
+            new { energyPercent = progress.EnergyReductionPercent, speed = progress.SpeedPenalty });
+        string text = label + "\n" + effects;
+        if (showCountdown && progress.MinutesUntilNextLevel is int remaining)
         {
-            string label = mod.Helper.Translation.Get("fatigue.name", new { level = progress.Level });
-            string effects = mod.Helper.Translation.Get("fatigue.description",
-                new { energyPercent = progress.EnergyReductionPercent, speed = progress.SpeedPenalty });
-            IClickableMenu.drawHoverText(Game1.spriteBatch, label + "\n" + effects, Game1.smallFont);
+            string countdown = translation.Get("fatigue.countdown",
+                new { hours = remaining / 60, minutes = (remaining % 60).ToString("D2", CultureInfo.InvariantCulture) });
+            text += "\n" + countdown;
         }
+        return text;
     }
 
     /// <summary>Draw in the existing HUD batch, using the same frame and scale as the native gauges.</summary>

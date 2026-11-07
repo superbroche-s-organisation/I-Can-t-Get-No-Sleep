@@ -8,7 +8,7 @@ internal static class FatigueBarChecks
     {
         long dawn = FatigueProgress.Minute(42, 600);
         FatigueProgress first = FatigueProgress.FinishNight(null, true, false, true, dawn)!.Value;
-        check(!FatigueBar.IsVisible(true, null) && !FatigueBar.IsVisible(true, first),
+        check(!FatigueBar.IsVisible(true, null) && FatigueBar.Fill(first) == 0f && !FatigueBar.IsVisible(true, first),
             "The fatigue gauge must stay hidden before the first fatigue threshold.");
         check(!FatigueBar.IsVisible(true, first.Advance(dawn + 710)), "The grace period must not reveal an almost-empty gauge.");
         FatigueProgress levelOne = first.Advance(dawn + 720);

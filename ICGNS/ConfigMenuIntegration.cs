@@ -16,7 +16,11 @@ internal static class ConfigMenuIntegration
             () => translate("config.sunrise.name"), () => translate("config.sunrise.tooltip"), nameof(ModConfig.EnableSunrise));
         api.AddBoolOption(manifest, () => config().SellAt6AM, value => { config().SellAt6AM = value; changed?.Invoke(); },
             () => translate("config.shipping.name"), () => translate("config.shipping.tooltip"), nameof(ModConfig.SellAt6AM));
+        api.AddBoolOption(manifest, () => config().EnableFatigue, value => { config().EnableFatigue = value; changed?.Invoke(); },
+            () => translate("config.fatigue.name"), () => translate("config.fatigue.tooltip"), nameof(ModConfig.EnableFatigue));
         api.AddBoolOption(manifest, () => config().ShowFatigueBar, value => config().ShowFatigueBar = value,
             () => translate("config.fatigue-bar.name"), () => translate("config.fatigue-bar.tooltip"), nameof(ModConfig.ShowFatigueBar));
+        api.AddBoolOption(manifest, () => config().ShowFatigueCountdown, value => config().ShowFatigueCountdown = value,
+            () => translate("config.fatigue-countdown.name"), () => translate("config.fatigue-countdown.tooltip"), nameof(ModConfig.ShowFatigueCountdown));
     }
 }

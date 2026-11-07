@@ -42,13 +42,25 @@ internal static class PathfindingChecks
             check(cost > 500, "The fixture must exercise an expensive native search, not a trivial mock.");
             Search(end);
             check(location.CollisionChecks == cost * 2, "Before 2AM the vanilla pathfinder must remain untouched.");
-            Game1.timeOfDay = 2600;
+            Point alternative = new(27, 28);
             int before = location.CollisionChecks;
+            Search(alternative);
+            int alternativeCost = location.CollisionChecks - before;
+            Game1.timeOfDay = 2600;
+            before = location.CollisionChecks;
             for (int i = 0; i < 120; i++)
                 check(Search(end) is null, "Throttling must preserve the native failed-path result.");
             check(location.CollisionChecks - before == cost, "120 repeated late-night failed requests must perform only one native search.");
-            Search(new Point(27, 28));
-            check(location.CollisionChecks > before + cost, "Changing the destination must invalidate the cached failure immediately.");
+            Search(alternative);
+            check(location.CollisionChecks == before + cost + alternativeCost, "A new destination must perform its own native search.");
+            before = location.CollisionChecks;
+            for (int i = 0; i < 120; i++)
+            {
+                Search(end);
+                Search(alternative);
+            }
+            check(location.CollisionChecks == before,
+                $"Alternating two known blocked destinations must avoid repeating either native search (expected 0 collision checks, got {location.CollisionChecks - before}; one pair costs {cost + alternativeCost}).");
             before = location.CollisionChecks;
             Game1.timeOfDay = 2610;
             Search(end);
@@ -64,17 +76,21 @@ internal static class PathfindingChecks
             Stack<Point>? path2 = Search(end);
             check(path1 is { Count: > 0 } && path2 is { Count: > 0 } && !ReferenceEquals(path1, path2)
                 && location.CollisionChecks > before, "Successful paths must remain fresh, independent native stacks.");
-            LateNightPathfinding.Failure failure = new();
-            failure.Last = new LateNightPathfinding.Attempt(failure, location, start, end, 10000, 1, 2600);
-            failure.Map = location.map;
+            LateNightPathfinding.SearchCache cache = new();
             long now = Stopwatch.GetTimestamp();
-            failure.Expires = now + 100;
-            check(failure.Matches(location, start, end, 10000, 1, 2600, now)
-                && !failure.Matches(location, start, end, 10000, 1, 2600, now + 100),
+            cache.SetContext(location, start, 1, 2600);
+            cache.RecordFailure((end, 10000), now);
+            check(cache.HasRecentFailure((end, 10000), now)
+                && !cache.HasRecentFailure((end, 10000), now + Stopwatch.Frequency),
                 "Expired failures must retry, so removing an obstacle can unblock movement.");
-            check(!failure.Matches(location, new Point(3, 2), end, 10000, 1, 2600, now)
-                && !failure.Matches(location, start, end, 20000, 1, 2600, now),
-                "Actor movement and path-search limits must invalidate cached failures.");
+            check(!cache.HasRecentFailure((end, 20000), now), "Different search limits must be cached separately.");
+            cache.SetContext(location, new Point(3, 2), 1, 2600);
+            check(!cache.HasRecentFailure((end, 10000), now), "Moving the actor must invalidate its previous failures.");
+            for (int i = 0; i < 9; i++)
+                cache.RecordFailure((new Point(i, 0), 10000), now + i);
+            check(!cache.HasRecentFailure((new Point(0, 0), 10000), now + 9)
+                && cache.HasRecentFailure((new Point(8, 0), 10000), now + 9),
+                "A long series of distinct requests must evict the oldest failures.");
             Stack<Point>? ignored = null;
             PathFindController.isAtEnd customEndpoint = (_, _, _, _) => false;
             check(LateNightPathfinding.BeforeFindPath(start, end, customEndpoint, location, npc, 10000, ref ignored, out var customState)

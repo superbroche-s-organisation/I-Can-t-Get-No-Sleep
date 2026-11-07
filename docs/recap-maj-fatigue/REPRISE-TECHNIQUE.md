@@ -17,7 +17,7 @@ Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356
 | `ICGNS/FatigueProgress.cs` | Modèle indépendant du jeu : compteur, paliers, malus, fin de nuit, sérialisation et rechargement. |
 | `ICGNS/Fatigue.cs` | Lecture/écriture des données du joueur, effet natif, plafond d'énergie, affichage et notifications. |
 | `ICGNS/FatigueBar.cs` | Jauge HUD, seuil de visibilité, remplissage, placement et infobulle. |
-| `ICGNS/ModConfig.cs` et `ConfigMenuIntegration.cs` | Réglage personnel `ShowFatigueBar`, activé par défaut, et case GMCM. |
+| `ICGNS/ModConfig.cs` et `ConfigMenuIntegration.cs` | Cases GMCM `EnableFatigue`, `ShowFatigueBar` et `ShowFatigueCountdown`, activées par défaut. |
 | `ICGNS/ModEntry.cs` | Événements de temps, chargement, démarrage de journée, rafraîchissement périodique et nettoyage par écran. |
 | `ICGNS/GamePatches.cs` | Appelle `Fatigue.FinishNight` au début de `PrepareSettlement`, avant le changement de date. |
 | `ICGNS/SalePolicy.cs` | Fournit le statut réel de sommeil ou d'épuisement, distinct de la vente du bac et du faux évanouissement à 6 h. |
@@ -88,9 +88,9 @@ La barre est dessinée dans un postfix de `Game1.drawHUD`, dans le même batch e
 
 Le rendu lit `Fatigue.Progress`, un instantané mis à jour par `Refresh`, pour éviter de décoder les données du joueur à chaque image. Au début d'une journée, le rafraîchissement intervient après le marquage de la transition comme prête.
 
-La jauge est cachée si `ShowFatigueBar` est désactivé, si le palier est inférieur à 1, si le mod est désactivé ou si le HUD natif n'est pas dessiné. Les événements, les transitions et les captures de carte sont également respectés. Un affichage trop petit pour recevoir une troisième jauge la masque plutôt que de recouvrir les barres existantes.
+La jauge est cachée si `ShowFatigueBar` ou le système de fatigue est désactivé, si le palier est inférieur à 1 ou si le HUD natif n'est pas dessiné. Les événements, les transitions et les captures de carte sont également respectés. Un affichage trop petit pour recevoir une troisième jauge la masque plutôt que de recouvrir les barres existantes.
 
-Le remplissage vaut `min(AwakeMinutes / 7200, 1)` ; il évolue donc entre les seuils de douze heures. À partir du palier 10, la barre reste pleine et l'infobulle affiche toujours le vrai niveau et les pénalités. Masquer la barre ne change pas le compteur ni l'effet natif. Le réglage visuel n'est pas synchronisé avec les préférences de gameplay de l'hôte.
+Le remplissage vaut `min(AwakeMinutes / 7200, 1)` et évolue entre les seuils de douze heures. À partir du palier 10, la barre reste pleine et l'infobulle affiche toujours le vrai niveau et les pénalités. Le compte à rebours optionnel lit `FatigueProgress.MinutesUntilNextLevel`. Seule l'activation du système de fatigue est synchronisée avec le réglage de l'hôte.
 
 ## Points ouverts à vérifier
 

@@ -7,14 +7,21 @@ Changes are listed from newest to oldest. Earlier versions were private developm
 ### Added
 
 - Added an optional purple fatigue gauge beside the native health/energy bars. It first appears at fatigue level 1, fills progressively up to the penalty caps at level 10, and shows the actual level and penalties on hover. `ShowFatigueBar` defaults to `true` and is a personal GMCM/JSON display setting; hiding it does not disable fatigue.
+- Added an independent **Enable progressive fatigue** checkbox, on by default and controlled by the host in multiplayer. Turning it off removes penalties and pauses the counter. Ending a night with fatigue disabled clears it.
+- Added an optional countdown in the gauge's hover tooltip, on by default and based on in-game time.
 - Progressive fatigue starts twelve game hours after the first all-nighter (6PM). Each further twelve hours lowers maximum energy by another 10%, capped at 50%. Movement slows gently from level 3, by 0.25 speed per level, capped at 2.
 - Each player's fatigue is saved separately, survives awake dawns and reloads, and pauses while disconnected. Real overnight sleep or exhaustion resets it; optional dawn shipping does not count as sleep. Added a visible English/French fatigue effect and level notifications.
-- Added a game-independent fatigue test runner alongside full runtime checks, gauge layout checks and GPU rendering checks using the native HUD textures. This unreleased source has now been compiled and checked against the installed Windows game/SMAPI libraries; a full live gameplay and multiplayer session remains to be verified.
+- Added a game-independent fatigue test runner alongside game, gauge layout and GPU rendering checks. A live solo test also verified dawn saving and the fatigue toggle. Live multiplayer still needs verification.
 
 ### Fixed
 
 - After an all-nighter, morning music respects the current location instead of starting the general outdoor theme in the Mines or silent interiors. Mine ambience, existing mine tracks, fog and silent-floor rules remain active; explicit map music, custom regional themes and normal wake-ups keep their native behavior.
 - Prevented a queued morning theme from replacing the location's music after the 6AM transition, with or without the shipping screen.
+
+### Performance
+
+- Cache failed late-night NPC and animal paths by destination and search limit. Alternating between blocked routes now reuses both failures until their short retry windows expire.
+- Copy the quiet 6AM save's world and HUD textures on the GPU, avoiding a synchronous full-screen readback.
 
 ## 1.3.0 — 2026-10-20
 

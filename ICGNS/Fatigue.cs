@@ -9,6 +9,7 @@ internal sealed class Fatigue
     internal const string ProgressKey = SaveDataMigration.CurrentId + "/Fatigue";
     internal const string BuffId = SaveDataMigration.CurrentId + "/Fatigue";
     private int? displayedLevel;
+    private bool? wasEnabled;
     internal FatigueProgress? Progress { get; private set; }
 
     internal static FatigueProgress? Read(Farmer farmer)
@@ -30,11 +31,12 @@ internal sealed class Fatigue
     {
         // Run before vanilla clears sleep flags, changes the date and saves.
         // Shipping preferences and the synthetic 6 AM passedOut flag aren't sleep.
-        Write(farmer, FatigueProgress.FinishNight(Read(farmer), GameplaySettings.Enabled,
+        FatigueProgress? progress = FatigueProgress.FinishNight(Read(farmer), GameplaySettings.FatigueEnabled,
             SalePolicy.HasSlept(farmer, Game1.Date.TotalDays), reachedDawn,
-            FatigueProgress.Minute(Game1.Date.TotalDays, 3000)));
+            FatigueProgress.Minute(Game1.Date.TotalDays, 3000));
+        Write(farmer, progress);
         // A real sleeper must recover energy against their normal maximum.
-        if (Read(farmer) is null)
+        if (progress is null)
             farmer.buffs.Remove(BuffId);
     }
 
@@ -43,6 +45,7 @@ internal sealed class Fatigue
         Farmer farmer = Game1.player;
         Write(farmer, Read(farmer)?.Rebase(FatigueProgress.Minute(Game1.Date.TotalDays, Game1.timeOfDay)));
         displayedLevel = null;
+        wasEnabled = null;
         Refresh();
     }
 
@@ -53,20 +56,23 @@ internal sealed class Fatigue
             return;
 
         Farmer farmer = Game1.player;
-        bool enabled = GameplaySettings.Enabled;
+        bool enabled = GameplaySettings.FatigueEnabled;
         long now = FatigueProgress.Minute(Game1.Date.TotalDays, Game1.timeOfDay);
-        FatigueProgress? progress = Read(farmer);
-        progress = enabled ? progress?.Advance(now) : progress?.Rebase(now);
-        Write(farmer, progress);
-        Progress = progress;
-        int level = enabled ? progress?.Level ?? 0 : 0;
-        if (level == 0 || progress is not { } clock)
+        bool hasSavedProgress = farmer.modData.TryGetValue(ProgressKey, out string? saved);
+        FatigueProgress? previousProgress = FatigueProgress.Parse(saved);
+        FatigueProgress? progress = enabled && wasEnabled != false ? previousProgress?.Advance(now) : previousProgress?.Rebase(now);
+        if (progress != previousProgress || hasSavedProgress && previousProgress is null)
+            Write(farmer, progress);
+        wasEnabled = enabled;
+        Progress = enabled ? progress : null;
+        if (Progress is not { Level: > 0 } clock)
         {
             farmer.buffs.Remove(BuffId);
-            displayedLevel = 0;
+            displayedLevel = enabled ? 0 : null;
             return;
         }
 
+        int level = clock.Level;
         farmer.buffs.AppliedBuffs.TryGetValue(BuffId, out Buff? current);
         // Add back only our own penalty before recalculating: repeated updates
         // must never compound it, and food/Stardrop bonuses must stay independent.

@@ -12,7 +12,7 @@ Ce dossier est une nouvelle synthèse du travail présent dans le dépôt. Il ne
 
 La fatigue progressive est implémentée dans les sources, avec ses traductions et ses tests. Elle figure dans la section **Unreleased** du changelog ; le paquet public `ICGNS-1.3.0.zip` ne contient pas cette fonctionnalité.
 
-Les **38 vérifications de logique indépendantes du jeu ont réussi**. Après ajout de la barre, la branche a également été compilée contre les DLL réelles de Stardew Valley/SMAPI : **594 contrôles automatisés ont réussi, rendu GPU inclus**. Une vraie session de jeu, notamment en multijoueur, reste à valider. Les détails sont dans [VALIDATION.md](VALIDATION.md).
+La branche a été compilée contre les DLL réelles de Stardew Valley et SMAPI. Les vérifications incluent le rendu GPU, une sauvegarde à l'aube en solo et l'activation de la fatigue en jeu. Le multijoueur reste à valider en session réelle. Les détails sont dans [VALIDATION.md](VALIDATION.md).
 
 ## Objectif
 
@@ -54,8 +54,8 @@ Pour une capacité normale de 270 points d'énergie, les cinq premiers malus val
 | Nourriture | Peut rendre de l'énergie jusqu'au maximum réduit, sans guérir la fatigue. |
 | Autres bonus d'énergie ou de vitesse | Restent indépendants ; la fatigue recalcule son propre malus. |
 | Chargement de partie ou reconnexion | Conserve la progression et recale l'horloge sans facturer le temps passé déconnecté. |
-| Désactivation du mod | Retire l'effet et met le compteur en pause. |
-| Nuit terminée avec le mod désactivé | Efface le compteur. |
+| Désactivation de la fatigue ou du mod | Retire l'effet et met le compteur en pause. |
+| Nuit terminée avec la fatigue désactivée | Efface le compteur. |
 
 Retirer le malus ne donne pas directement d'énergie. Un vrai sommeil conserve la récupération habituelle du jeu. La baisse du plafond ne transforme pas non plus une énergie négative en énergie positive.
 
@@ -70,7 +70,8 @@ Les sauvegardes existantes commencent à suivre la fatigue à partir de leur pre
 - Une **barre violette F** apparaît près des jauges de vie et d'énergie uniquement à partir du palier 1. Elle est placée à gauche de la vie lorsque celle-ci est visible, sinon à gauche de l'énergie.
 - Son remplissage augmente entre les paliers et atteint son maximum au palier 10, lorsque les deux malus sont plafonnés. Son infobulle conserve le véritable niveau, même au-delà de 10.
 - La case **Afficher la barre de fatigue**, activée par défaut dans GMCM, correspond à `ShowFatigueBar: true` dans `config.json`. C'est une préférence visuelle propre à chaque joueur.
-- Masquer la barre ne désactive pas les malus ni l'effet natif. Il n'y a actuellement **aucun interrupteur de gameplay propre à la fatigue** : celle-ci suit **Activer le mod**.
+- La case **Afficher le temps avant le prochain palier** (`ShowFatigueCountdown: true`) ajoute le temps de jeu restant dans l'infobulle de la jauge.
+- La case **Activer la fatigue progressive** (`EnableFatigue: true`) contrôle les malus et la progression. En multijoueur, l'hôte décide pour sa partie. Masquer la barre conserve les malus et l'effet natif.
 - Les données et l'affichage sont séparés par joueur et par écran. La validation d'une session multijoueur réelle reste à faire.
 
 ## Contenu du dossier

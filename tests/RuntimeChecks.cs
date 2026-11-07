@@ -50,8 +50,11 @@ internal static class RuntimeChecks
             "The config must allow other lighting mods to take over sunrise.");
         ModConfig defaults = JsonSerializer.Deserialize<ModConfig>("{}")!;
         Check(defaults.EnableMod && !defaults.SellAt6AM, "The mod must default on and dawn shipping off for existing configs.");
-        Check(defaults.ShowFatigueBar && !JsonSerializer.Deserialize<ModConfig>("{\"ShowFatigueBar\":false}")!.ShowFatigueBar,
-            "Existing configs must show the fatigue bar by default and allow persisting an explicit off setting.");
+        Check(defaults.EnableFatigue && defaults.ShowFatigueBar && defaults.ShowFatigueCountdown,
+            "Existing configs must enable fatigue, the bar and the countdown by default.");
+        ModConfig fatigueOff = JsonSerializer.Deserialize<ModConfig>("{\"EnableFatigue\":false,\"ShowFatigueBar\":false,\"ShowFatigueCountdown\":false}")!;
+        Check(!fatigueOff.EnableFatigue && !fatigueOff.ShowFatigueBar && !fatigueOff.ShowFatigueCountdown,
+            "Each fatigue setting must be able to persist an explicit off value.");
     }
 
     private static void ShippingRules()
