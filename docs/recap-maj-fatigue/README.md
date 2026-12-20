@@ -12,7 +12,7 @@ Ce dossier est une nouvelle synthèse du travail présent dans le dépôt. Il ne
 
 La fatigue progressive, sa jauge et le compte à rebours font partie de la version **2.0.0**. Les changements figurent dans le [changelog](../../CHANGELOG.md).
 
-La branche a été compilée contre les DLL réelles de Stardew Valley et SMAPI. Les vérifications incluent le rendu GPU, une sauvegarde à l'aube en solo et l'activation de la fatigue en jeu. Le multijoueur reste à valider en session réelle. Les détails sont dans [VALIDATION.md](VALIDATION.md).
+La branche a été compilée contre les DLL réelles de Stardew Valley et SMAPI. Les vérifications incluent le rendu GPU, une sauvegarde à l'aube en solo et l'activation de la fatigue en jeu. Le correctif multijoueur suivant la v2.0.0 a aussi passé huit scénarios LAN avec deux processus du jeu. Les détails sont dans [VALIDATION.md](VALIDATION.md).
 
 ## Objectif
 
@@ -72,7 +72,7 @@ Les sauvegardes existantes commencent à suivre la fatigue à partir de leur pre
 - La case **Afficher la barre de fatigue**, activée par défaut dans GMCM, correspond à `ShowFatigueBar: true` dans `config.json`. C'est une préférence visuelle propre à chaque joueur.
 - La case **Afficher le temps avant le prochain palier** (`ShowFatigueCountdown: true`) ajoute le temps de jeu restant dans l'infobulle de la jauge.
 - La case **Activer la fatigue progressive** (`EnableFatigue: true`) contrôle les malus et la progression. En multijoueur, l'hôte décide pour sa partie. Masquer la barre conserve les malus et l'effet natif.
-- Les données et l'affichage sont séparés par joueur et par écran. La validation d'une session multijoueur réelle reste à faire.
+- Les données et l'affichage sont séparés par joueur et par écran. Les nuits mixtes ont été vérifiées en LAN avec deux processus. L'écran partagé reste à vérifier.
 
 ## Contenu du dossier
 

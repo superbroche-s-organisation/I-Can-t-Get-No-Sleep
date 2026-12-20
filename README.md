@@ -86,13 +86,15 @@ Bed sleep or a genuine overnight exhaustion pass-out resets fatigue; the synthet
 
 Progress is saved per player, including split-screen players. Reloading preserves the level and partial twelve-hour interval. The counter pauses while disconnected. Disabling fatigue or the whole mod removes its effect and pauses progress. Finishing a night with fatigue disabled clears the counter. Existing saves start tracking from their first all-nighter with this feature installed.
 
-The fatigue rules have standalone tests. The Windows game checks cover native GPU rendering, a live solo dawn save, the first fatigue threshold and switching fatigue off and back on. Live multiplayer behavior still needs verification.
+The fatigue rules have standalone tests. The Windows game checks cover native GPU rendering, a live solo dawn save, the first fatigue threshold and switching fatigue off and back on. The upcoming multiplayer fix also passed eight live LAN scenarios using two game processes on one PC.
 
 ## Multiplayer
 
-Install the same version on the host and every player's computer, including split-screen players. The host controls the mod switch, dawn shipping and fatigue. With default settings and shared money, shipping requires all online players to sleep or pass out; separate wallets follow each player's sleep status. Enabling dawn shipping sells online players' bins at 6AM even if they stayed awake; disconnected players' personal bins remain retained. A complete live multiplayer session still needs verification.
+Install the same version on the host and every player's computer, including split-screen players. The host controls the mod switch, dawn shipping and fatigue. With default settings and shared money, shipping requires all online players to sleep or pass out; separate wallets follow each player's sleep status. Enabling dawn shipping sells online players' bins at 6AM even if they stayed awake; disconnected players' personal bins remain retained.
 
 The upcoming multiplayer fix requires everyone connected to accept sleep or genuinely pass out before skipping the night. Anyone remaining awake can continue until 6 AM. Each awake player keeps their own position and energy, including when players are in different locations or the host is asleep. Late sleepers use the game's 2 AM recovery limit.
+
+Eight live LAN scenarios verified this fix with two game processes, including mixed sleep, distinct Town/Mines/Skull Cavern locations and late sleep. Internet latency, reconnects and split-screen play require further validation. [Multiplayer validation](docs/recap-maj-fatigue/VALIDATION.md)
 
 ## Late-night performance
 

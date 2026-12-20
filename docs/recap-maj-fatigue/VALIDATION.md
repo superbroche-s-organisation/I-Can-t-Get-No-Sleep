@@ -10,10 +10,11 @@
 | Lanceur autonome de fatigue, sur ce PC | **39 vérifications réussies**, sans bibliothèques du jeu. |
 | Présence des DLL de Stardew Valley et de SMAPI sur ce PC | Confirmée dans `E:\SteamLibrary\steamapps\common\Stardew Valley`. |
 | Compilation du mod complet avec fatigue et barre | Réussie contre les DLL réelles de cette installation. |
-| Suite automatisée complète | **605 vérifications réussies**, rendu GPU inclus, avec contrôles de configuration, de visibilité, de compte à rebours et de performances. |
+| Suite automatisée complète après le correctif multijoueur | **630 vérifications réussies**, rendu GPU inclus, avec contrôles de configuration, de visibilité, de compte à rebours et de synchronisation. |
 | Rendu de la barre | Contrôlé sur le GPU avec les cadres natifs ; aperçu des paliers 1, 5 et 10 inspecté visuellement. |
 | Partie réelle solo, dans un profil de test isolé | Sauvegarde à 6 h, apparition du malus à 18 h, texte du compte à rebours et bascule de la fatigue vérifiés. |
-| Partie réelle multijoueur ou écran partagé | À vérifier. |
+| Partie réelle multijoueur LAN | Huit transitions réussies entre deux processus du jeu, avec cartes distinctes et nuits mixtes. Détails ci-dessous. |
+| Écran partagé | À vérifier. |
 
 Les tests réussis sur les versions antérieures ne remplacent pas une validation de cette branche.
 
@@ -98,7 +99,28 @@ Les tests de régression utilisent les objets et patches du jeu installé, avec 
 - Vérifiés automatiquement avec deux joueurs sur des cartes ou étages distincts, un invité recevant le passage au lendemain avant son tick de 6 h, et un dormeur attendant pendant que l'autre joue.
 - Vérifiés automatiquement avec refus du saut de nuit si un joueur est éveillé, attente d'un paquet de sommeil retardé, annulation du sommeil, vrai évanouissement et passage automatique à 6 h.
 - L'énergie, la santé et l'épuisement d'un joueur éveillé sont conservés dans son propre instantané. Le calcul de récupération des dormeurs est borné à l'horaire natif de 2 h. Les données de sauvegarde existantes conservent leur format.
-- Une session coop avec deux clients reliés au réseau reste à effectuer. Les contextes simulés ne reproduisent pas tous les délais et changements de connexion.
+- Les tests automatiques sont complétés par la session LAN décrite ci-dessous.
+
+### Session LAN réelle avec deux processus
+
+Le correctif `5b4418d` a été exécuté dans deux instances de Stardew Valley 1.6.15 avec SMAPI 4.5.2, connectées par le protocole LAN natif à `127.0.0.1`. Chaque processus disposait de son profil isolé. Une nouvelle ferme de test avec une cabane a été créée pour cette session.
+
+Le mod de contrôle a automatisé la sélection du personnage, les déplacements, les valeurs initiales et l'acceptation du sommeil. Les paquets réseau, dialogues d'attente, transitions de journée et sauvegardes utilisaient le jeu et ICGNS. La DLL chargée correspondait à la compilation du correctif, avec une empreinte SHA256 `2FD30BCD60637016CB3419738CFD3E44EBC0F2E5E97886BA1C0298A4BB762989`.
+
+| Scénario | Résultat observé après la transition |
+| --- | --- |
+| Hôte au lit à 5 h 30, invité éveillé en ville | L'hôte attend avant 6 h. L'invité conserve ses coordonnées, 37 points d'énergie et 44 points de santé. Le dormeur récupère selon les règles de coucher tardif. |
+| Hôte en ville, invité à l'étage 37 de la mine | Chacun conserve sa carte et ses coordonnées. Énergie conservée à 42 pour l'hôte et 19 pour l'invité. |
+| Hôte à l'étage 145 de la Caverne du Crâne, invité endormi | L'hôte conserve ses coordonnées, 23 points d'énergie et 70 points de santé. L'invité se réveille chez lui. |
+| Hôte dans la mine, invité en ville | Les cartes restent distinctes. Énergie conservée à 32 pour l'hôte et 15 pour l'invité. |
+| Fatigue activée, hôte en ville et invité dans la Caverne du Crâne | Énergie conservée à 24 et 16 points, avec la bonne carte pour chacun. |
+| Les deux joueurs acceptent de dormir à 3 h | La nuit est écourtée alors que l'horloge de test est suspendue. Chaque joueur se réveille chez lui avec au moins ses 240 points d'énergie. |
+| Hôte endormi, invité à l'étage 37 de la mine | L'invité conserve exactement ses coordonnées, ses 17 points d'énergie et ses 68 points de santé. |
+| Vente à 6 h activée, bac vide, joueurs en ville et dans la mine | Sauvegarde native et reprise réussies. Énergie conservée à 31 et 14 points, avec les positions distinctes conservées. |
+
+Les coordonnées et les valeurs ont été comparées avant et après chaque transition, et les sauvegardes se sont terminées sur les deux clients. Les résultats détaillés et journaux locaux sont conservés dans `.inspection/coop-live/shared-c/results.json` et les profils de test associés.
+
+Cette session couvre le LAN local sur un même PC. Les déconnexions, une latence Internet élevée, l'écran partagé et les portefeuilles séparés restent à vérifier dans une session dédiée.
 
 - [ ] Deux joueurs avec des niveaux de fatigue différents : aucun partage involontaire du compteur ou de l'affichage.
 - [ ] Un joueur dort pendant que l'autre reste éveillé : seule la dette du dormeur est remise à zéro.
