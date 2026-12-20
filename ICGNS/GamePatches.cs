@@ -86,6 +86,14 @@ internal static class GamePatches
         int index = code.FindIndex(instruction => instruction.Calls(recovery));
         // The native method has already accepted the meal and applied its buffs.
         // Raise the fatigue cap before vanilla restores energy against that cap.
+        MethodInfo setEnergy = AccessTools.PropertySetter(typeof(Farmer), nameof(Farmer.Stamina));
+        List<CodeInstruction> tonicRefills = code.Take(index).Where(instruction => instruction.Calls(setEnergy)).ToList();
+        if (tonicRefills.Count != 1)
+            throw new InvalidOperationException("Unexpected energy tonic recovery code.");
+        // Energy Tonic also fills stamina before the ordinary recovery formula.
+        // Let it use that formula when reduced food efficiency is active.
+        tonicRefills[0].opcode = OpCodes.Call;
+        tonicRefills[0].operand = AccessTools.Method(typeof(GamePatches), nameof(ApplyTonicRefill));
         code[index].opcode = OpCodes.Ldarg_0;
         code[index].operand = null;
         code.Insert(index + 1, new CodeInstruction(OpCodes.Call,
@@ -97,9 +105,13 @@ internal static class GamePatches
     {
         int energy = food.staminaRecoveredOnConsumption();
         // Remote farmers and scripted event actors must not change this screen's fatigue.
-        if (energy > 0 && farmer == Game1.player)
-            ModEntry.Instance.Fatigue.Value.Refresh(energy);
-        return energy;
+        return energy > 0 && farmer == Game1.player ? ModEntry.Instance.Fatigue.Value.ConsumeFoodEnergy(energy) : energy;
+    }
+
+    internal static void ApplyTonicRefill(Farmer farmer, float energy)
+    {
+        if (farmer != Game1.player || !GameplaySettings.FatigueEnabled || Fatigue.Read(farmer) is not { SleeplessNights: > 0 })
+            farmer.Stamina = energy;
     }
 
     internal static bool BeforeNewDay(float timeToPause, out bool? __state)

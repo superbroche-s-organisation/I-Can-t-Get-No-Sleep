@@ -82,6 +82,8 @@ The Fatigue effect displays your current level. Sleeping in a bed or passing out
 
 Energy-restoring food and drinks remove **ten game minutes of fatigue per point of the item's energy value**, including quality bonuses. Coffee removes **30 minutes**; Triple Shot Espresso removes **1 hour 20 minutes**. This works even at full energy. The gauge, countdown and penalties update immediately, and the gauge disappears below level 1. Recovery stops at zero, cannot be banked and affects only the consuming player. Health-only or negative-energy items give no fatigue relief. Disabling fatigue or the mod disables this recovery too.
 
+Food and drink **energy gains** become weaker as all-nighters accumulate: **90% after one night, 80% after two**, then ten percentage points less per night, down to **25% from night eight**. Positive gains round to the nearest point and never fall below one. This includes Energy Tonic. Health recovery and the fatigue relief described above keep their full values. The saved night count belongs to each player and is reset by real sleep or genuine overnight exhaustion; eating cannot reset it. Disabling fatigue or the mod restores normal energy gains. The fatigue effect and gauge tooltip show the current percentage when visible. Old fatigue saves estimate the starting count from their saved debt.
+
 A purple **F** gauge appears next to the health and energy bars only after reaching fatigue level 1. It gradually fills up to level 10, when both penalties reach their caps. Hover over it to see the actual level, penalties and optional countdown, including levels above 10. Real sleep or disabling fatigue hides the gauge again.
 
 ## Requirements

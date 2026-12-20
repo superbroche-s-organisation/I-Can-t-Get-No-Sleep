@@ -15,6 +15,8 @@ internal static class FatigueChecks
             "Cancelling sleep or a non-dawn transition must not start fatigue.");
         FatigueProgress clock = FatigueProgress.FinishNight(before, true, false, true, dawn)!.Value;
         check(clock.Level == 0, "Reaching the first dawn must start a grace period, not an immediate penalty.");
+        check(clock.SleeplessNights == 1 && clock.FoodEnergyPercent == 90,
+            "The first all-nighter must reduce food energy to ninety percent, independently of the fatigue grace period.");
         check(clock.Advance(FatigueProgress.Minute(42, 1750)).Level == 0,
             "The first penalty must wait until twelve full game hours after the first all-nighter.");
         clock = clock.Advance(FatigueProgress.Minute(42, 1800));
@@ -27,6 +29,8 @@ internal static class FatigueChecks
         clock = clock.Advance(FatigueProgress.Minute(42, 2950));
         check(clock.Level == 1 && clock.MinutesUntilNextLevel == 10, "At 5:50 AM the next level is ten minutes away.");
         clock = FatigueProgress.FinishNight(clock, true, false, true, FatigueProgress.Minute(42, 3000))!.Value;
+        check(clock.SleeplessNights == 2 && clock.FoodEnergyPercent == 80,
+            "Each completed all-nighter must lower food energy efficiency by another ten percentage points.");
         check(clock.Level == 2 && clock.MinutesUntilNextLevel == 720 && clock.EnergyPenalty(270) == 54 && clock.SpeedPenalty == 0,
             "A second all-nighter must retain progress and reach level two at dawn.");
         check(clock.Advance(FatigueProgress.Minute(43, 600)) == clock,
@@ -90,6 +94,36 @@ internal static class FatigueChecks
         check(otherPlayer.AwakeMinutes == 1440 && coffee.AwakeMinutes == 1410,
             "One player's consumable must not change another player's fatigue.");
 
+        foreach ((int nights, int percent) in new[] { (0, 100), (1, 90), (2, 80), (5, 50), (7, 30), (8, 25), (100, 25), (int.MaxValue, 25) })
+        {
+            FatigueProgress sequence = new(1440, dawn, nights);
+            check(sequence.FoodEnergyPercent == percent && sequence.FoodEnergy(100) == percent,
+                "Energy recovery must decrease by completed nights and stay at or above twenty-five percent.");
+            check(sequence.Recover(int.MaxValue).SleeplessNights == nights
+                && sequence.Rebase(dawn + 500).SleeplessNights == nights
+                && sequence.Advance(dawn + 500).SleeplessNights == nights,
+                "Food relief, reloading and time updates must preserve the completed-night count.");
+        }
+        FatigueProgress depleted = new(1440, dawn, 8);
+        check(depleted.FoodEnergy(3) == 1 && depleted.FoodEnergy(8) == 2 && depleted.FoodEnergy(1) == 1,
+            "Weak foods must still give at least one energy and use rounded native energy points.");
+        check(depleted.FoodEnergy(0) == 0 && depleted.FoodEnergy(-10) == -10 && depleted.FoodEnergy(int.MinValue) == int.MinValue,
+            "Nonpositive food energy must not be scaled or turned into a gain.");
+        check(new FatigueProgress(0, dawn).FoodEnergy(int.MaxValue) == int.MaxValue,
+            "Large native energy values must not overflow during scaling.");
+        check(depleted.Recover(8).AwakeMinutes == 1360 && depleted.Recover(8).FoodEnergyPercent == 25,
+            "Food must retain its full fatigue relief without resetting the separate energy penalty.");
+        check(FatigueProgress.FinishNight(depleted, true, false, false, dawn) == depleted,
+            "Cancelling sleep or stopping before dawn must not add another all-nighter.");
+        FatigueProgress saturatedNights = new(0, dawn, int.MaxValue);
+        check(FatigueProgress.FinishNight(saturatedNights, true, false, true, dawn + 1440)?.SleeplessNights == int.MaxValue,
+            "A saturated all-nighter counter must not wrap on the next dawn.");
+        check(FatigueProgress.Parse("0|600") is { SleeplessNights: 1 }
+            && FatigueProgress.Parse("2880|3600") is { SleeplessNights: 3 },
+            "Legacy two-field fatigue saves must migrate without losing their debt or resetting energy efficiency to rested.");
+        check(FatigueProgress.Parse(depleted.Serialize()) == depleted,
+            "New saves must retain the exact consecutive-night count independently of fatigue relief.");
+
         check(FatigueProgress.FinishNight(clock, true, true, false, rejoinTime) is null,
             "Accepted sleep or genuine overnight exhaustion must clear the saved debt.");
         check(FatigueProgress.FinishNight(clock, true, true, true, rejoinTime) is null,
@@ -102,7 +136,7 @@ internal static class FatigueChecks
         check(clock.Level == 5 && rested.Level == 0,
             "One player's sleep must not reset another player's progress.");
 
-        foreach (string? invalid in new[] { null, "", "garbage", "1", "1|2|3", "-1|20", "20|-1", "9223372036854775807|0", "1|9223372036854775808" })
+        foreach (string? invalid in new[] { null, "", "garbage", "1", "1|2|bad", "1|2|-1", "1|2|2147483648", "1|2|3|4", "-1|20", "20|-1", "9223372036854775807|0", "1|9223372036854775808" })
             check(FatigueProgress.Parse(invalid) is null, "Malformed saved progress must be ignored safely: " + invalid);
         FatigueProgress saturated = new((long)int.MaxValue * 720, dawn);
         check(saturated.Advance(dawn + 720).Level == int.MaxValue && saturated.MinutesUntilNextLevel is null,

@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ICGNS;
 
 /// <summary>Saved, per-player game-time clock; independent of rendering and real time.</summary>
-internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinute)
+internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinute, int SleeplessNights = 0)
 {
     internal const int MinutesPerLevel = 12 * 60;
     internal const int RecoveryMinutesPerEnergy = 10;
@@ -13,6 +13,10 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
     internal int? MinutesUntilNextLevel => Level == int.MaxValue ? null : MinutesPerLevel - (int)(AwakeMinutes % MinutesPerLevel);
     internal int EnergyReductionPercent => Math.Min(Level, 5) * 10;
     internal float SpeedPenalty => Math.Min(Math.Max(Level - 2, 0), 8) * 0.25f;
+    internal int FoodEnergyPercent => Math.Max(25, 100 - Math.Min(SleeplessNights, 8) * 10);
+
+    internal int FoodEnergy(int energy)
+        => energy <= 0 ? energy : Math.Max(1, (int)Math.Round((double)energy * FoodEnergyPercent / 100, MidpointRounding.AwayFromZero));
 
     internal int EnergyPenalty(float normalMaximum)
         => (int)Math.Floor(Math.Max(0, normalMaximum) * EnergyReductionPercent / 100d);
@@ -25,14 +29,14 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
     internal FatigueProgress Advance(long now)
     {
         long elapsed = Math.Max(0, now - LastMinute);
-        return new(AwakeMinutes + Math.Min(elapsed, MaximumMinutes - AwakeMinutes), now);
+        return this with { AwakeMinutes = AwakeMinutes + Math.Min(elapsed, MaximumMinutes - AwakeMinutes), LastMinute = now };
     }
 
     // Loading a save or rejoining must not charge time spent disconnected.
-    internal FatigueProgress Rebase(long now) => new(AwakeMinutes, now);
+    internal FatigueProgress Rebase(long now) => this with { LastMinute = now };
 
     internal FatigueProgress Recover(int energy)
-        => new(Math.Max(0, AwakeMinutes - Math.Max(0L, energy) * RecoveryMinutesPerEnergy), LastMinute);
+        => this with { AwakeMinutes = Math.Max(0, AwakeMinutes - Math.Max(0L, energy) * RecoveryMinutesPerEnergy) };
 
     internal static FatigueProgress? FinishNight(FatigueProgress? previous, bool enabled, bool slept,
         bool reachedDawn, long nextDawn)
@@ -41,21 +45,33 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
             return null;
         if (!reachedDawn)
             return previous;
-        return previous?.Advance(nextDawn) ?? new FatigueProgress(0, nextDawn);
+        return previous is { } clock
+            ? clock.Advance(nextDawn) with { SleeplessNights = clock.SleeplessNights + (clock.SleeplessNights < int.MaxValue ? 1 : 0) }
+            : new FatigueProgress(0, nextDawn, 1);
     }
 
     internal string Serialize()
-        => string.Create(CultureInfo.InvariantCulture, $"{AwakeMinutes}|{LastMinute}");
+        => string.Create(CultureInfo.InvariantCulture, $"{AwakeMinutes}|{LastMinute}|{SleeplessNights}");
 
     internal static FatigueProgress? Parse(string? value)
     {
         ReadOnlySpan<char> data = value.AsSpan();
         int separator = data.IndexOf('|');
-        if (separator < 0
-            || !long.TryParse(data[..separator], NumberStyles.None, CultureInfo.InvariantCulture, out long minutes)
-            || !long.TryParse(data[(separator + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out long last)
+        if (separator < 0)
+            return null;
+        ReadOnlySpan<char> remaining = data[(separator + 1)..];
+        int nextSeparator = remaining.IndexOf('|');
+        ReadOnlySpan<char> lastText = nextSeparator < 0 ? remaining : remaining[..nextSeparator];
+        if (!long.TryParse(data[..separator], NumberStyles.None, CultureInfo.InvariantCulture, out long minutes)
+            || !long.TryParse(lastText, NumberStyles.None, CultureInfo.InvariantCulture, out long last)
             || minutes > MaximumMinutes)
             return null;
-        return new FatigueProgress(minutes, last);
+        // Older saves recorded only net fatigue time. Estimate completed nights
+        // from that debt once, then persist an independent counter going forward.
+        int nights = (int)Math.Min(int.MaxValue, minutes / (24 * 60) + 1);
+        if (nextSeparator >= 0
+            && !int.TryParse(remaining[(nextSeparator + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out nights))
+            return null;
+        return new FatigueProgress(minutes, last, nights);
     }
 }

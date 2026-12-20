@@ -33,10 +33,11 @@ Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356
 
 ## Modèle de progression
 
-`FatigueProgress` stocke deux entiers longs :
+`FatigueProgress` stocke deux entiers longs et un compteur entier de nuits :
 
 - `AwakeMinutes` : minutes de fatigue accumulées depuis la première aube sans sommeil, diminuées par les consommables énergétiques dans les changements non publiés ;
-- `LastMinute` : dernier instant de jeu observé, exprimé en minutes absolues.
+- `LastMinute` : dernier instant de jeu observé, exprimé en minutes absolues ;
+- `SleeplessNights` : nuits blanches consécutives, incrémentées à l'aube et réinitialisées par le vrai sommeil ou l'épuisement nocturne, indépendamment de la diminution de fatigue en mangeant.
 
 Les règles actuellement implémentées sont :
 
@@ -45,6 +46,7 @@ Palier = AwakeMinutes / 720, division entière
 Réduction d'énergie (%) = min(Palier, 5) × 10
 Malus de vitesse = min(max(Palier - 2, 0), 8) × 0,25
 Malus d'énergie = plancher(maximum normal × réduction / 100)
+Énergie rendue par les consommables (%) = max(25, 100 − min(SleeplessNights, 8) × 10)
 ```
 
 Le premier passage à l'aube crée un compteur à zéro. Le numéro de palier continue d'augmenter lorsque les malus sont plafonnés. Le compteur est borné pour éviter un dépassement numérique.
@@ -65,7 +67,7 @@ La progression est enregistrée dans :
 Farmer.modData["Tom.ICGNS/Fatigue"]
 ```
 
-Format : `AwakeMinutes|LastMinute`, écrit en culture invariante. Une valeur absente ou invalide est ignorée. Les données sont propres à chaque joueur ; le chargement recale le dernier instant observé pour ne pas compter les périodes hors ligne.
+Format actuel non publié : `AwakeMinutes|LastMinute|SleeplessNights`, écrit en culture invariante. L'ancien format à deux champs reste lu, en estimant les nuits par `AwakeMinutes / 1440 + 1`. Une valeur absente ou invalide est ignorée. Les données sont propres à chaque joueur ; le chargement recale le dernier instant observé sans augmenter le nombre de nuits passées déconnecté.
 
 L'identifiant de l'effet natif est aussi `Tom.ICGNS/Fatigue`. Il est de durée infinie et utilise `Game1.buffsIcons`, index 7. Le nom et la description sont traduits.
 

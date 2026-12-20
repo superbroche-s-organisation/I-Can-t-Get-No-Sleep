@@ -11,6 +11,8 @@ internal sealed class Fatigue
     private int? displayedLevel;
     private bool? wasEnabled;
     internal FatigueProgress? Progress { get; private set; }
+    private static bool CanRefresh => Context.IsWorldReady && !Game1.newDay
+        && (!ModEntry.Instance.State.Value.DawnStarted || ModEntry.Instance.State.Value.DayHasStarted);
 
     internal static FatigueProgress? Read(Farmer farmer)
         => FatigueProgress.Parse(farmer.modData.TryGetValue(ProgressKey, out string? value) ? value : null);
@@ -49,10 +51,19 @@ internal sealed class Fatigue
         Refresh();
     }
 
+    internal int ConsumeFoodEnergy(int energy)
+    {
+        if (energy <= 0 || !CanRefresh)
+            return energy;
+        // Fatigue relief still uses the item's full value. Only stamina gains
+        // decrease; eating never resets the consecutive-night counter.
+        Refresh(energy);
+        return Progress?.FoodEnergy(energy) ?? energy;
+    }
+
     internal void Refresh(int consumedEnergy = 0)
     {
-        if (!Context.IsWorldReady || Game1.newDay
-            || ModEntry.Instance.State.Value.DawnStarted && !ModEntry.Instance.State.Value.DayHasStarted)
+        if (!CanRefresh)
             return;
 
         Farmer farmer = Game1.player;
@@ -82,15 +93,16 @@ internal sealed class Fatigue
         int energyPenalty = clock.EnergyPenalty(normalMaximum);
         float speedPenalty = clock.SpeedPenalty;
         string name = ModEntry.Instance.Helper.Translation.Get("fatigue.name", new { level });
+        string description = ModEntry.Instance.Helper.Translation.Get("fatigue.description",
+            new { energyPercent = clock.EnergyReductionPercent, speed = speedPenalty, foodEnergyPercent = clock.FoodEnergyPercent });
         if (current is null || current.effects.MaxStamina.Value != -energyPenalty
-            || current.effects.Speed.Value != -speedPenalty || current.displayName != name)
+            || current.effects.Speed.Value != -speedPenalty || current.displayName != name || current.description != description)
         {
             farmer.buffs.Remove(BuffId);
             farmer.applyBuff(new Buff(
                 id: BuffId,
                 displayName: name,
-                description: ModEntry.Instance.Helper.Translation.Get("fatigue.description",
-                    new { energyPercent = clock.EnergyReductionPercent, speed = speedPenalty }),
+                description: description,
                 duration: Buff.ENDLESS,
                 iconTexture: Game1.buffsIcons,
                 iconSheetIndex: 7,
