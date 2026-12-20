@@ -78,6 +78,8 @@ public sealed class ModEntry : Mod
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.Update)), transpiler: Patch(nameof(GamePatches.KeepCombatDefeat)));
         harmony.Patch(AccessTools.Method(typeof(FishingRod), nameof(FishingRod.DoFunction)), transpiler: Patch(nameof(GamePatches.KeepPondFishing)));
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.passOutFromTired)), prefix: Patch(nameof(GamePatches.RecordPassOut)));
+        harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.doneEating)),
+            transpiler: Patch(nameof(GamePatches.RecoverFatigueFromFood)));
         harmony.Patch(AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(Game1), "_newDayAfterFade")),
             transpiler: Patch(nameof(GamePatches.ChangeSettlement)));
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.dayupdate)),

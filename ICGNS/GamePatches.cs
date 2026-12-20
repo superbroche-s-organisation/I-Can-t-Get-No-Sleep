@@ -77,6 +77,31 @@ internal static class GamePatches
     internal static int TimedPassOutTime() => GameplaySettings.Enabled ? int.MaxValue : 2600;
     internal static int ClockShakeDuration() => GameplaySettings.Enabled ? 0 : 2000;
 
+    internal static IEnumerable<CodeInstruction> RecoverFatigueFromFood(IEnumerable<CodeInstruction> instructions)
+    {
+        List<CodeInstruction> code = instructions.ToList();
+        MethodInfo recovery = AccessTools.Method(typeof(Item), nameof(Item.staminaRecoveredOnConsumption));
+        if (code.Count(instruction => instruction.Calls(recovery)) != 1)
+            throw new InvalidOperationException("Unexpected food energy recovery code.");
+        int index = code.FindIndex(instruction => instruction.Calls(recovery));
+        // The native method has already accepted the meal and applied its buffs.
+        // Raise the fatigue cap before vanilla restores energy against that cap.
+        code[index].opcode = OpCodes.Ldarg_0;
+        code[index].operand = null;
+        code.Insert(index + 1, new CodeInstruction(OpCodes.Call,
+            AccessTools.Method(typeof(GamePatches), nameof(ConsumeFoodEnergy))));
+        return code;
+    }
+
+    internal static int ConsumeFoodEnergy(StardewValley.Object food, Farmer farmer)
+    {
+        int energy = food.staminaRecoveredOnConsumption();
+        // Remote farmers and scripted event actors must not change this screen's fatigue.
+        if (energy > 0 && farmer == Game1.player)
+            ModEntry.Instance.Fatigue.Value.Refresh(energy);
+        return energy;
+    }
+
     internal static bool BeforeNewDay(float timeToPause, out bool? __state)
     {
         __state = null;

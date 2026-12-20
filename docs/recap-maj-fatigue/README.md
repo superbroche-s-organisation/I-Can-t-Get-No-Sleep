@@ -51,7 +51,7 @@ Pour une capacité normale de 270 points d'énergie, les cinq premiers malus val
 | Véritable évanouissement nocturne par épuisement | Efface la fatigue lors du passage au lendemain. |
 | Passage automatique à 6 h après une nuit blanche | Conserve le compteur et ses malus. |
 | Vente du bac à 6 h activée | Ne compte pas comme du sommeil ; la fatigue continue. |
-| Nourriture | Peut rendre de l'énergie jusqu'au maximum réduit, sans guérir la fatigue. |
+| Nourriture et boissons énergétiques (ajout non publié) | Retirent 10 minutes de fatigue par point d'énergie de l'objet, bonus de qualité compris, même à énergie pleine. Café : 30 minutes ; triple espresso : 1 h 20. Jauge et malus sont recalculés immédiatement. |
 | Autres bonus d'énergie ou de vitesse | Restent indépendants ; la fatigue recalcule son propre malus. |
 | Chargement de partie ou reconnexion | Conserve la progression et recale l'horloge sans facturer le temps passé déconnecté. |
 | Désactivation de la fatigue ou du mod | Retire l'effet et met le compteur en pause. |

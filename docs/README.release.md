@@ -63,6 +63,7 @@ Enable `EnableClockWarning` to turn the time red from `ClockWarningTime`. Use ex
 - Preserves your exact position and the occupied floor's contents in the Mines, Skull Cavern and Volcano Dungeon when 6AM arrives.
 - Keeps ordinary 6AM transitions visible with the game's localized saving text in the bottom-left; the scene briefly freezes during saving. Special overnight events and required level-up menus retain their native screens.
 - Adds optional Generic Mod Config Menu checkboxes for the mod, sunrise, dawn shipping and fatigue, with English and French labels.
+- Reduces fatigue when you consume energy-restoring food or drinks such as coffee.
 - Limits repeated failed standard NPC and animal path searches during extended nights. Captures the scene on the GPU for the quiet save at 6AM.
 - Keeps the clock's normal color by default, with an optional red warning at a customizable time. Clock shaking and hourly fatigue bubbles stay disabled.
 - Shows a short morning message: "6AM, a new day begins!"
@@ -77,7 +78,9 @@ After your first all-nighter ends at 6AM, you have twelve game hours before fati
 - Level 4: 40% less maximum energy and 0.50 less speed.
 - Level 5 onward: maximum energy reduction is capped at 50%; speed continues to decrease gently by 0.25 per level, up to a maximum reduction of 2.
 
-The Fatigue effect displays your current level. Sleeping in a bed or passing out from genuine overnight exhaustion resets it. Dawn shipping and awake saves preserve the counter. Food can replenish energy within the reduced maximum. Each player's progress is saved separately and pauses while disconnected. Disabling fatigue removes its effects and pauses the counter. Completing a night with fatigue disabled clears it.
+The Fatigue effect displays your current level. Sleeping in a bed or passing out from genuine overnight exhaustion resets it. Dawn shipping and awake saves preserve the counter. Each player's progress is saved separately and pauses while disconnected. Disabling fatigue removes its effects and pauses the counter. Completing a night with fatigue disabled clears it.
+
+Energy-restoring food and drinks remove **ten game minutes of fatigue per point of the item's energy value**, including quality bonuses. Coffee removes **30 minutes**; Triple Shot Espresso removes **1 hour 20 minutes**. This works even at full energy. The gauge, countdown and penalties update immediately, and the gauge disappears below level 1. Recovery stops at zero, cannot be banked and affects only the consuming player. Health-only or negative-energy items give no fatigue relief. Disabling fatigue or the mod disables this recovery too.
 
 A purple **F** gauge appears next to the health and energy bars only after reaching fatigue level 1. It gradually fills up to level 10, when both penalties reach their caps. Hover over it to see the actual level, penalties and optional countdown, including levels above 10. Real sleep or disabling fatigue hides the gauge again.
 

@@ -1,7 +1,7 @@
 {
   "dawn": "6 h, une nouvelle journée commence !",
   "fatigue.name": "Fatigue — palier {{level}}",
-  "fatigue.description": "Énergie maximale : -{{energyPercent}} %. Vitesse : -{{speed}}. La fatigue augmente toutes les 12 h sans sommeil. Dormez pour récupérer.",
+  "fatigue.description": "Énergie maximale : -{{energyPercent}} %. Vitesse : -{{speed}}. La fatigue augmente toutes les 12 h sans sommeil. Les aliments et boissons énergétiques la réduisent. Dormez pour récupérer complètement.",
   "fatigue.increased": "Le manque de sommeil se fait sentir : fatigue au palier {{level}}.",
   "fatigue.countdown": "Prochain palier dans {{hours}} h {{minutes}} min",
   "config.fatigue.name": "Activer la fatigue progressive",

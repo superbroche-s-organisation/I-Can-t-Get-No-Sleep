@@ -23,6 +23,7 @@ internal static class RuntimeChecks
     {
         ConfigurationDefaults();
         FatigueChecks.Run(Check);
+        FoodRecoveryChecks.Run(gamePath, Check);
         FatigueBarChecks.Run(Check);
         ShippingRules();
         PassOutShipping();
@@ -144,15 +145,28 @@ internal static class RuntimeChecks
             && patchedSettlement.Count(instruction => instruction.Calls(AccessTools.Method(typeof(DungeonContinuity), nameof(DungeonContinuity.ClearVolcano)))) == 1,
             "Native overnight cleanup must preserve occupied mine and volcano floors.");
 
+        MethodInfo doneEating = AccessTools.Method(typeof(Farmer), nameof(Farmer.doneEating));
+        List<CodeInstruction> meal = GamePatches.RecoverFatigueFromFood(PatchProcessor.GetOriginalInstructions(doneEating)).ToList();
+        MethodInfo consume = AccessTools.Method(typeof(GamePatches), nameof(GamePatches.ConsumeFoodEnergy));
+        int consumeIndex = meal.FindIndex(instruction => instruction.Calls(consume));
+        Check(meal.Count(instruction => instruction.Calls(consume)) == 1
+            && !meal.Any(instruction => instruction.Calls(AccessTools.Method(typeof(Item), nameof(Item.staminaRecoveredOnConsumption)))),
+            "A completed meal must calculate its food energy and fatigue relief exactly once.");
+        Check(meal.Take(consumeIndex).Any(instruction => instruction.Calls(AccessTools.PropertyGetter(typeof(Farmer), nameof(Farmer.IsLocalPlayer))))
+            && meal[consumeIndex - 1].opcode == System.Reflection.Emit.OpCodes.Ldarg_0,
+            "The native local-consumption guard must remain ahead of fatigue relief, which must receive the eating farmer.");
+
         // Compile Harmony's actual replacement methods to validate stack balance and patch signatures.
         Harmony harmony = new("Tom.ICGNS.RuntimeChecks");
         try
         {
             ModEntry.ApplyPatches(harmony);
             HashSet<MethodBase> patched = harmony.GetPatchedMethods().ToHashSet();
-            Check(patched.Count == 17 && patched.Contains(AccessTools.Method(typeof(Game1), "drawHUD"))
+            Check(patched.Count == 18 && patched.Contains(AccessTools.Method(typeof(Game1), "drawHUD"))
                 && patched.Contains(AccessTools.Method(typeof(Game1), nameof(Game1.NewDay))),
                 "All required patches, including the fatigue gauge in the native HUD, must install.");
+            Check(patched.Contains(AccessTools.Method(typeof(Farmer), nameof(Farmer.doneEating))),
+                "Completed food consumption must install the fatigue recovery patch.");
             Check(patched.Contains(AccessTools.Method(typeof(Game1), nameof(Game1.UpdateGameClock))),
                 "The sunrise hook must remain installed for live checkbox changes.");
             Check(patched.Contains(clock) && patched.Contains(update) && patched.Contains(settlement),

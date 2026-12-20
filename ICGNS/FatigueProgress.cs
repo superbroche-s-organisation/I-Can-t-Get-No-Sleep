@@ -6,6 +6,7 @@ namespace ICGNS;
 internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinute)
 {
     internal const int MinutesPerLevel = 12 * 60;
+    internal const int RecoveryMinutesPerEnergy = 10;
     private const long MaximumMinutes = (long)int.MaxValue * MinutesPerLevel;
 
     internal int Level => (int)(AwakeMinutes / MinutesPerLevel);
@@ -29,6 +30,9 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
 
     // Loading a save or rejoining must not charge time spent disconnected.
     internal FatigueProgress Rebase(long now) => new(AwakeMinutes, now);
+
+    internal FatigueProgress Recover(int energy)
+        => new(Math.Max(0, AwakeMinutes - Math.Max(0L, energy) * RecoveryMinutesPerEnergy), LastMinute);
 
     internal static FatigueProgress? FinishNight(FatigueProgress? previous, bool enabled, bool slept,
         bool reachedDawn, long nextDawn)

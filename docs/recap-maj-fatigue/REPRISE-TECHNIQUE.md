@@ -35,7 +35,7 @@ Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356
 
 `FatigueProgress` stocke deux entiers longs :
 
-- `AwakeMinutes` : minutes de jeu comptées depuis la première aube sans sommeil ;
+- `AwakeMinutes` : minutes de fatigue accumulées depuis la première aube sans sommeil, diminuées par les consommables énergétiques dans les changements non publiés ;
 - `LastMinute` : dernier instant de jeu observé, exprimé en minutes absolues.
 
 Les règles actuellement implémentées sont :
@@ -81,6 +81,7 @@ Avant de recalculer le plafond, le code restitue le malus de son propre effet au
 6. **Début de journée** : un rafraîchissement est demandé ; les gardes évitent de lire une transition de date/heure inachevée.
 7. **Écran partagé** : l'objet d'affichage est un `PerScreen<Fatigue>`.
 8. **Retour au titre** : les objets de fatigue par écran sont réinitialisés.
+9. **Consommation terminée (ajout non publié)** : le patch de `Farmer.doneEating` transmet la valeur native d'énergie à `Fatigue.Refresh` avant la récupération d'énergie. `FatigueProgress.Recover` retire dix minutes par point d'énergie, borne la dette à zéro et conserve l'ancre temporelle. Le recalcul immédiat met à jour jauge, compte à rebours et malus. Les simples consultations de valeur énergétique, les joueurs distants et les objets sans énergie positive ne donnent pas de récupération.
 
 ## Barre de fatigue
 

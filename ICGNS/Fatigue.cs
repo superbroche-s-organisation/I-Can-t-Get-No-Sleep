@@ -49,7 +49,7 @@ internal sealed class Fatigue
         Refresh();
     }
 
-    internal void Refresh()
+    internal void Refresh(int consumedEnergy = 0)
     {
         if (!Context.IsWorldReady || Game1.newDay
             || ModEntry.Instance.State.Value.DawnStarted && !ModEntry.Instance.State.Value.DayHasStarted)
@@ -61,6 +61,8 @@ internal sealed class Fatigue
         bool hasSavedProgress = farmer.modData.TryGetValue(ProgressKey, out string? saved);
         FatigueProgress? previousProgress = FatigueProgress.Parse(saved);
         FatigueProgress? progress = enabled && wasEnabled != false ? previousProgress?.Advance(now) : previousProgress?.Rebase(now);
+        if (enabled && consumedEnergy > 0)
+            progress = progress?.Recover(consumedEnergy);
         if (progress != previousProgress || hasSavedProgress && previousProgress is null)
             Write(farmer, progress);
         wasEnabled = enabled;

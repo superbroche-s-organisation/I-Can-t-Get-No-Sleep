@@ -23,6 +23,11 @@ internal static class FatigueBarChecks
             "The gauge must also show progress between twelve-hour thresholds.");
         check(!FatigueBar.IsVisible(true, FatigueProgress.FinishNight(levelOne, true, true, false, dawn + 1440)),
             "A real night's sleep must hide the gauge again.");
+        FatigueProgress relieved = first.Advance(dawn + 1450).Recover(3);
+        check(FatigueBar.Fill(relieved) < FatigueBar.Fill(first.Advance(dawn + 1450)),
+            "An energy consumable must lower the gauge's continuous fill, including between thresholds.");
+        check(!FatigueBar.IsVisible(true, levelOne.Recover(3)) && levelOne.Recover(3).EnergyReductionPercent == 0,
+            "Recovery below level one must hide the gauge and remove fatigue penalties.");
 
         Rectangle safe = new(0, 0, 1280, 720);
         Rectangle solo = FatigueBar.Bounds(safe, safe.Right - 56, false);

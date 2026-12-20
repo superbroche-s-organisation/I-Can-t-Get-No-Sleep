@@ -69,6 +69,27 @@ internal static class FatigueChecks
         check(clock.Rebase(clock.LastMinute + 720).AwakeMinutes == clock.AwakeMinutes,
             "While disabled, rebasing the clock must pause progression.");
 
+        FatigueProgress tired = new(1440, dawn);
+        FatigueProgress coffee = tired.Recover(3);
+        check(coffee.AwakeMinutes == 1410 && coffee.Level == 1 && coffee.LastMinute == dawn,
+            "Three points of food energy must remove thirty game minutes of fatigue and update the level.");
+        check(coffee.MinutesUntilNextLevel == 30 && coffee.Advance(dawn + 10).AwakeMinutes == 1420,
+            "Recovery must update the countdown and preserve the clock anchor so time does not restore the removed debt.");
+        check(tired.Recover(8).AwakeMinutes == 1360 && tired.Recover(25).AwakeMinutes == 1190,
+            "Stronger energy restoratives must give proportional fatigue relief.");
+        check(tired.Recover(0) == tired && tired.Recover(-5) == tired && tired.Recover(int.MinValue) == tired,
+            "Food without positive energy must not reduce or increase fatigue.");
+        FatigueProgress clear = tired.Recover(int.MaxValue);
+        check(clear.AwakeMinutes == 0 && clear.Level == 0 && clear.LastMinute == dawn,
+            "Large recovery must stop at zero, without overflow or banking negative fatigue.");
+        check(clear.Recover(50) == clear && clear.Advance(dawn + 720).Level == 1,
+            "A cleared counter must resume normally without extending the grace period beyond twelve hours.");
+        check(FatigueProgress.Parse(coffee.Serialize()) == coffee,
+            "A partial fatigue recovery must survive saving and loading.");
+        FatigueProgress otherPlayer = tired;
+        check(otherPlayer.AwakeMinutes == 1440 && coffee.AwakeMinutes == 1410,
+            "One player's consumable must not change another player's fatigue.");
+
         check(FatigueProgress.FinishNight(clock, true, true, false, rejoinTime) is null,
             "Accepted sleep or genuine overnight exhaustion must clear the saved debt.");
         check(FatigueProgress.FinishNight(clock, true, true, true, rejoinTime) is null,

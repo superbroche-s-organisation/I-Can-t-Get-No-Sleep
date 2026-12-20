@@ -6,6 +6,7 @@ Changes are listed from newest to oldest. Earlier versions were private developm
 
 ### Added
 
+- Energy-restoring food and drinks now reduce fatigue by ten game minutes per point of the item's energy value, including quality bonuses and consumption at full energy. Coffee removes thirty minutes; Triple Shot Espresso removes eighty. The gauge, countdown and penalties update immediately. Recovery is per player, stops at zero and is inactive when fatigue or the mod is disabled.
 - Optional red clock warning with a configurable start time in Generic Mod Config Menu, adjustable in ten-minute steps from 06:00 to the following 05:50. The warning defaults to off with a 04:00 threshold and resets at the new day. Each player chooses their own setting, including with ItsStardewTime installed. Clock shaking and hourly fatigue bubbles remain suppressed.
 
 ### Fixed
