@@ -73,6 +73,8 @@ public sealed class ModEntry : Mod
     {
         harmony.Patch(GamePatches.FindClockBody(), transpiler: Patch(nameof(GamePatches.ExtendClock)));
         harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.UpdateOther)), transpiler: Patch(nameof(GamePatches.RemoveTimedPassOut)));
+        harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.NewDay)),
+            prefix: Patch(nameof(GamePatches.BeforeNewDay)), postfix: Patch(nameof(GamePatches.AfterNewDay)));
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.Update)), transpiler: Patch(nameof(GamePatches.KeepCombatDefeat)));
         harmony.Patch(AccessTools.Method(typeof(FishingRod), nameof(FishingRod.DoFunction)), transpiler: Patch(nameof(GamePatches.KeepPondFishing)));
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.passOutFromTired)), prefix: Patch(nameof(GamePatches.RecordPassOut)));
@@ -100,6 +102,8 @@ public sealed class ModEntry : Mod
 
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
+        if (Context.IsWorldReady)
+            GamePatches.ResumePendingSleep();
         // Also react to config and food/Stardrop changes while the clock is paused.
         if (e.IsMultipleOf(60))
             Fatigue.Value.Refresh();
@@ -117,18 +121,7 @@ public sealed class ModEntry : Mod
             return;
 
         Farmer farmer = Game1.player;
-        State.Value.UseShippingScreen = GameplaySettings.SellAt6AM;
-        try
-        {
-            if (!State.Value.UseShippingScreen)
-                State.Value.Presentation.Capture(Game1.game1);
-        }
-        catch (Exception exception)
-        {
-            Monitor.Log($"Impossible de conserver la scène à 6 h ; transition native utilisée. {exception.Message}", LogLevel.Warn);
-        }
-        State.Value.DawnStarted = true;
-        MorningState.RememberPosition(farmer);
+        PrepareLocalNight();
         farmer.mount?.dismount();
         if (farmer.IsSitting())
             farmer.StopSitting(animate: false);
@@ -148,6 +141,26 @@ public sealed class ModEntry : Mod
             Game1.activeClickableMenu = new ReadyCheckDialog("sleep", allowCancel: false, _ => BeginAwakeNewDay(State.Value.UseShippingScreen));
         else
             BeginAwakeNewDay(State.Value.UseShippingScreen);
+    }
+
+    internal void PrepareLocalNight()
+    {
+        MorningState state = State.Value;
+        if (state.NightPrepared)
+            return;
+        state.UseShippingScreen = GameplaySettings.SellAt6AM;
+        state.PrepareNight(Game1.player, Game1.Date.TotalDays, GameplaySettings.Enabled);
+        if (!state.DawnStarted)
+            return;
+        try
+        {
+            if (!state.UseShippingScreen)
+                state.Presentation.Capture(Game1.game1);
+        }
+        catch (Exception exception)
+        {
+            Monitor.Log($"Impossible de conserver la scène à 6 h ; transition native utilisée. {exception.Message}", LogLevel.Warn);
+        }
     }
 
     internal static void BeginAwakeNewDay(bool useShippingScreen)

@@ -92,6 +92,8 @@ The fatigue rules have standalone tests. The Windows game checks cover native GP
 
 Install the same version on the host and every player's computer, including split-screen players. The host controls the mod switch, dawn shipping and fatigue. With default settings and shared money, shipping requires all online players to sleep or pass out; separate wallets follow each player's sleep status. Enabling dawn shipping sells online players' bins at 6AM even if they stayed awake; disconnected players' personal bins remain retained. A complete live multiplayer session still needs verification.
 
+The upcoming multiplayer fix requires everyone connected to accept sleep or genuinely pass out before skipping the night. Anyone remaining awake can continue until 6 AM. Each awake player keeps their own position and energy, including when players are in different locations or the host is asleep. Late sleepers use the game's 2 AM recovery limit.
+
 ## Late-night performance
 
 During extended nights, failed standard NPC and animal path searches are cached per destination and search limit for up to one second, including when the same character alternates between blocked destinations. The quiet 6AM save copies the current scene and HUD on the GPU to avoid reading full-screen textures back into CPU memory.

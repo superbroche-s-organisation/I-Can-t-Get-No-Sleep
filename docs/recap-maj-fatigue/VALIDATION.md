@@ -91,6 +91,15 @@ Les cases cochées ont été vérifiées dans le profil de test solo.
 
 ## Multijoueur et écran partagé
 
+### Correctif de synchronisation après la v2.0.0
+
+Les tests de régression utilisent les objets et patches du jeu installé, avec des contextes d'hôte et d'invité simulés. Le bloc natif de récupération d'énergie de `Farmer.dayupdate` est exécuté pour reproduire la perte d'énergie après un coucher à 3 h et vérifier le correctif.
+
+- Vérifiés automatiquement avec deux joueurs sur des cartes ou étages distincts, un invité recevant le passage au lendemain avant son tick de 6 h, et un dormeur attendant pendant que l'autre joue.
+- Vérifiés automatiquement avec refus du saut de nuit si un joueur est éveillé, attente d'un paquet de sommeil retardé, annulation du sommeil, vrai évanouissement et passage automatique à 6 h.
+- L'énergie, la santé et l'épuisement d'un joueur éveillé sont conservés dans son propre instantané. Le calcul de récupération des dormeurs est borné à l'horaire natif de 2 h. Les données de sauvegarde existantes conservent leur format.
+- Une session coop avec deux clients reliés au réseau reste à effectuer. Les contextes simulés ne reproduisent pas tous les délais et changements de connexion.
+
 - [ ] Deux joueurs avec des niveaux de fatigue différents : aucun partage involontaire du compteur ou de l'affichage.
 - [ ] Un joueur dort pendant que l'autre reste éveillé : seule la dette du dormeur est remise à zéro.
 - [ ] Déconnecter puis reconnecter un joueur : pas de fatigue supplémentaire pour la période hors ligne.

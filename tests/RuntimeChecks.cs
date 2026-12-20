@@ -30,6 +30,7 @@ internal static class RuntimeChecks
         DungeonChecks.Run(Check);
         ConfigMenuChecks.Run(gamePath, Check);
         GameplayChecks.Run(Check);
+        MultiplayerNightChecks.Run(Check);
         PathfindingChecks.Run(Check);
         MusicChecks.Run(Check);
         ItemRetention();
@@ -142,7 +143,8 @@ internal static class RuntimeChecks
         {
             ModEntry.ApplyPatches(harmony);
             HashSet<MethodBase> patched = harmony.GetPatchedMethods().ToHashSet();
-            Check(patched.Count == 16 && patched.Contains(AccessTools.Method(typeof(Game1), "drawHUD")),
+            Check(patched.Count == 17 && patched.Contains(AccessTools.Method(typeof(Game1), "drawHUD"))
+                && patched.Contains(AccessTools.Method(typeof(Game1), nameof(Game1.NewDay))),
                 "All required patches, including the fatigue gauge in the native HUD, must install.");
             Check(patched.Contains(AccessTools.Method(typeof(Game1), nameof(Game1.UpdateGameClock))),
                 "The sunrise hook must remain installed for live checkbox changes.");

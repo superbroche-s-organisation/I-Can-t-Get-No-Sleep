@@ -77,6 +77,61 @@ internal static class GamePatches
     internal static int TimedPassOutTime() => GameplaySettings.Enabled ? int.MaxValue : 2600;
     internal static int ClockShakeDuration() => GameplaySettings.Enabled ? 0 : 2000;
 
+    internal static bool BeforeNewDay(float timeToPause, out bool? __state)
+    {
+        __state = null;
+        if (!GameplaySettings.Enabled || Game1.dayOfMonth <= 0)
+            return true;
+        // Only the host authorizes an early night. Farmhands must accept the
+        // host's synchronized transition even if their last clock packet is late.
+        if (Game1.IsMasterGame && Game1.IsMultiplayer && Game1.timeOfDay < 3000
+            && !MorningState.CanSkipNight(Game1.getOnlineFarmers(), Game1.Date.TotalDays))
+        {
+            // Ready-check messages can arrive before a farmer's bedtime field.
+            // Retry once that state catches up instead of stranding the dialog.
+            ModEntry.Instance.State.Value.PendingSleepPause = timeToPause;
+            return false;
+        }
+
+        ModEntry mod = ModEntry.Instance;
+        mod.State.Value.PendingSleepPause = null;
+        mod.PrepareLocalNight();
+        if (mod.State.Value.DawnStarted)
+        {
+            if (Game1.player.currentLocation is { } location)
+            {
+                Game1.player.lastSleepLocation.Value = location.NameOrUniqueName;
+                Game1.player.lastSleepPoint.Value = Game1.player.TilePoint;
+            }
+            Game1.player.passedOut = !mod.State.Value.UseShippingScreen;
+            __state = Game1.player.isInBed.Value;
+            Game1.player.isInBed.Value = mod.State.Value.UseShippingScreen;
+        }
+        return true;
+    }
+
+    internal static void ResumePendingSleep()
+    {
+        MorningState state = ModEntry.Instance.State.Value;
+        if (state.PendingSleepPause is not float pause)
+            return;
+        if (Game1.newDay || !GameplaySettings.Enabled || !SalePolicy.HasSlept(Game1.player, Game1.Date.TotalDays))
+        {
+            state.PendingSleepPause = null;
+            return;
+        }
+        if (Game1.timeOfDay < 3000 && !MorningState.CanSkipNight(Game1.getOnlineFarmers(), Game1.Date.TotalDays))
+            return;
+        state.PendingSleepPause = null;
+        Game1.NewDay(pause);
+    }
+
+    internal static void AfterNewDay(bool? __state)
+    {
+        if (__state is bool inBed)
+            Game1.player.isInBed.Value = inBed;
+    }
+
     internal static IEnumerable<CodeInstruction> NormalClockColor(IEnumerable<CodeInstruction> instructions)
     {
         List<CodeInstruction> code = instructions.ToList();
@@ -203,18 +258,28 @@ internal static class GamePatches
             : new Inventory();
     }
 
-    internal static void PreserveEnergyBeforeDayUpdate(Farmer __instance, out (float Stamina, int Health, bool Exhausted)? __state)
+    internal static void PreserveEnergyBeforeDayUpdate(Farmer __instance, ref int timeWentToSleep,
+        out (float Stamina, int Health, bool Exhausted)? __state)
     {
-        __state = __instance.IsLocalPlayer && ModEntry.Instance.State.Value.DawnStarted
-            ? (__instance.Stamina, __instance.health, __instance.exhausted.Value)
-            : null;
+        __state = null;
+        if (__instance != Game1.player || !GameplaySettings.Enabled)
+            return;
+        MorningState state = ModEntry.Instance.State.Value;
+        __state = state.AwakeVitals;
+        // Vanilla's recovery formula assumes the night cannot run beyond 2 AM.
+        // Clamp that formula's input for real sleepers, independently of when
+        // the last awake player reached dawn. The actual bedtime stays recorded.
+        if (__state is null && state.NightPrepared)
+            timeWentToSleep = Math.Min(timeWentToSleep, 2600);
     }
 
     internal static void PreserveEnergyAfterDayUpdate(Farmer __instance, (float Stamina, int Health, bool Exhausted)? __state)
     {
         if (__state is not { } energy)
             return;
-        __instance.Stamina = energy.Stamina;
+        // Direct net stamina assignment also restores energy with the native
+        // no-energy-loss blessing, which intentionally blocks Stamina decreases.
+        __instance.stamina = Math.Min(energy.Stamina, __instance.MaxStamina);
         __instance.health = energy.Health;
         __instance.exhausted.Value = energy.Exhausted;
     }

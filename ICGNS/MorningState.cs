@@ -10,6 +10,9 @@ internal sealed class MorningState
     internal const string PositionKey = SaveDataMigration.CurrentId + "/AwakeMorning";
 
     internal bool DawnStarted { get; set; }
+    internal bool NightPrepared { get; private set; }
+    internal float? PendingSleepPause { get; set; }
+    internal (float Stamina, int Health, bool Exhausted)? AwakeVitals { get; private set; }
     internal bool UseShippingScreen { get; set; }
     internal bool DayHasStarted { get; set; }
     internal bool SettlementPrepared { get; set; }
@@ -20,11 +23,42 @@ internal sealed class MorningState
     internal bool CanFinishPresentation(bool globalFade, float fadeAlpha, bool newDay)
         => DayHasStarted && !globalFade && fadeAlpha <= 0f && !newDay;
 
+    internal void PrepareNight(Farmer farmer, int day, bool enabled)
+    {
+        if (NightPrepared)
+            return;
+        NightPrepared = true;
+        DawnStarted = enabled && !SalePolicy.HasSlept(farmer, day);
+        if (!DawnStarted)
+        {
+            farmer.modData.Remove(PositionKey);
+            return;
+        }
+
+        AwakeVitals = (farmer.Stamina, farmer.health, farmer.exhausted.Value);
+        RememberPosition(farmer);
+    }
+
+    internal static bool CanSkipNight(IEnumerable<Farmer> farmers, int day)
+    {
+        bool any = false;
+        foreach (Farmer farmer in farmers)
+        {
+            if (farmer.IsDedicatedPlayer)
+                continue;
+            any = true;
+            if (!SalePolicy.HasSlept(farmer, day))
+                return false;
+        }
+        return any;
+    }
+
     internal static void RememberPosition(Farmer farmer)
     {
         GameLocation location = farmer.currentLocation;
-        if (location is not MineShaft and not VolcanoDungeon
-            && Game1.getLocationFromNameInLocationsList(location.NameOrUniqueName) != location)
+        if (location is null || location is not MineShaft and not VolcanoDungeon
+            && (location.IsTemporary
+                || Game1.getLocationFromNameInLocationsList(location.NameOrUniqueName, location.isStructure.Value) is null))
         {
             farmer.modData.Remove(PositionKey);
             return;

@@ -2,6 +2,15 @@
 
 Changes are listed from newest to oldest. Earlier versions were private development builds.
 
+## Unreleased
+
+### Fixed
+
+- Capture each player's awake position and energy when the shared new-day transition starts, including farmhands receiving it before their local 6 AM tick. Players in different locations retain their own positions and occupied dungeon floors.
+- Accept a farmhand's active copy of a permanent map when recording an awake position.
+- Preserve awake players' energy, health and exhaustion from their own transition snapshot. Late sleepers use the game's 2 AM recovery limit, avoiding the extra energy loss triggered by extended times after 3 AM.
+- Require every connected player to accept sleep or genuinely pass out before the host can skip the night before 6 AM. A delayed sleep-state packet is retried and cancelling sleep revokes the request. Awake players can continue until the automatic 6 AM day change.
+
 ## 2.0.0 — 2026-11-07
 
 ### Added
