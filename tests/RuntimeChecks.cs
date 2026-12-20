@@ -29,6 +29,7 @@ internal static class RuntimeChecks
         ActualGamePatches();
         DungeonChecks.Run(Check);
         ConfigMenuChecks.Run(gamePath, Check);
+        ClockWarningChecks.Run(Check);
         GameplayChecks.Run(Check);
         MultiplayerNightChecks.Run(Check);
         PathfindingChecks.Run(Check);
@@ -56,6 +57,12 @@ internal static class RuntimeChecks
         ModConfig fatigueOff = JsonSerializer.Deserialize<ModConfig>("{\"EnableFatigue\":false,\"ShowFatigueBar\":false,\"ShowFatigueCountdown\":false}")!;
         Check(!fatigueOff.EnableFatigue && !fatigueOff.ShowFatigueBar && !fatigueOff.ShowFatigueCountdown,
             "Each fatigue setting must be able to persist an explicit off value.");
+        Check(!defaults.EnableClockWarning && defaults.ClockWarningTime == 2800,
+            "Existing configs must preserve a quiet clock and default the optional warning to 4 AM.");
+        ModConfig warning = JsonSerializer.Deserialize<ModConfig>(JsonSerializer.Serialize(new ModConfig
+            { EnableClockWarning = true, ClockWarningTime = 2730 }))!;
+        Check(warning.EnableClockWarning && warning.ClockWarningTime == 2730,
+            "The enabled warning and its custom time must survive configuration persistence.");
     }
 
     private static void ShippingRules()
@@ -362,8 +369,9 @@ internal static class RuntimeChecks
         Type type = assembly.GetType("ItsStardewTime.Patches.TimeDisplayPatches.DayTimeMoneyBoxPatches", throwOnError: true)!;
         MethodInfo clock = AccessTools.Method(type, "HandleClock");
         List<CodeInstruction> patched = GamePatches.NormalClockColor(PatchProcessor.GetOriginalInstructions(clock)).ToList();
-        Check(!patched.Any(instruction => instruction.Calls(AccessTools.PropertyGetter(typeof(Color), nameof(Color.Red)))),
-            "ItsStardewTime's redraw must not restore the red late-hour clock.");
+        Check(patched.Count(instruction => instruction.Calls(AccessTools.Method(typeof(GamePatches), nameof(GamePatches.ClockWarningStartTime)))) == 1,
+            "ItsStardewTime's redraw must follow the configured warning time.");
+        ClockWarningChecks.CheckRenderer(clock, Check);
         Harmony harmony = new("Tom.ICGNS.TimeDisplayChecks");
         try
         {

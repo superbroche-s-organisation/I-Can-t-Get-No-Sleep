@@ -136,14 +136,28 @@ internal static class GamePatches
     {
         List<CodeInstruction> code = instructions.ToList();
         MethodInfo red = AccessTools.PropertyGetter(typeof(Color), nameof(Color.Red));
-        List<CodeInstruction> colors = code.Where(instruction => instruction.Calls(red)).ToList();
-        if (colors.Count != 1)
+        int redIndex = code.FindIndex(instruction => instruction.Calls(red));
+        if (code.Count(instruction => instruction.Calls(red)) != 1)
             throw new InvalidOperationException("Unexpected clock color code.");
-        colors[0].operand = AccessTools.Method(typeof(GamePatches), nameof(GetClockColor));
+        FieldInfo time = AccessTools.Field(typeof(Game1), nameof(Game1.timeOfDay));
+        List<int> thresholds = Enumerable.Range(1, code.Count - 2).Where(index => code[index].LoadsConstant(2400)
+            && code[index - 1].LoadsField(time) && code[index + 1].opcode.FlowControl == FlowControl.Cond_Branch
+            && (index + 2 == redIndex || code[index + 1].operand is Label label && code[redIndex].labels.Contains(label))).ToList();
+        if (thresholds.Count != 1)
+            throw new InvalidOperationException("Unexpected clock warning threshold.");
+        // Only change the color comparison, leaving AM/PM formatting intact.
+        code[thresholds[0]].opcode = OpCodes.Call;
+        code[thresholds[0]].operand = AccessTools.Method(typeof(GamePatches), nameof(ClockWarningStartTime));
         return code;
     }
 
-    internal static Color GetClockColor() => GameplaySettings.Enabled ? Game1.textColor : Color.Red;
+    internal static int ClockWarningStartTime()
+    {
+        if (!GameplaySettings.Enabled)
+            return 2400;
+        ModConfig? config = ModEntry.Instance?.Config;
+        return config?.EnableClockWarning == true ? ClockWarning.NormalizeTime(config.ClockWarningTime) : int.MaxValue;
+    }
 
     internal static void BeforeClockDraw(DayTimeMoneyBox __instance)
     {

@@ -8,4 +8,6 @@ internal sealed class ModConfig
     public bool EnableFatigue { get; set; } = true;
     public bool ShowFatigueBar { get; set; } = true;
     public bool ShowFatigueCountdown { get; set; } = true;
+    public bool EnableClockWarning { get; set; }
+    public int ClockWarningTime { get; set; } = ClockWarning.DefaultTime;
 }

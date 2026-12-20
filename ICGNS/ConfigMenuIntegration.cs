@@ -1,4 +1,5 @@
 using StardewModdingAPI;
+using StardewValley;
 
 namespace ICGNS;
 
@@ -22,5 +23,12 @@ internal static class ConfigMenuIntegration
             () => translate("config.fatigue-bar.name"), () => translate("config.fatigue-bar.tooltip"), nameof(ModConfig.ShowFatigueBar));
         api.AddBoolOption(manifest, () => config().ShowFatigueCountdown, value => config().ShowFatigueCountdown = value,
             () => translate("config.fatigue-countdown.name"), () => translate("config.fatigue-countdown.tooltip"), nameof(ModConfig.ShowFatigueCountdown));
+        api.AddBoolOption(manifest, () => config().EnableClockWarning, value => config().EnableClockWarning = value,
+            () => translate("config.clock-warning.name"), () => translate("config.clock-warning.tooltip"), nameof(ModConfig.EnableClockWarning));
+        api.AddNumberOption(manifest, () => Utility.ConvertTimeToMinutes(ClockWarning.NormalizeTime(config().ClockWarningTime)),
+            value => config().ClockWarningTime = Utility.ConvertMinutesToTime(value),
+            () => translate("config.clock-warning-time.name"), () => translate("config.clock-warning-time.tooltip"),
+            min: 6 * 60, max: 29 * 60 + 50, interval: 10,
+            formatValue: minutes => $"{minutes / 60 % 24:00}:{minutes % 60:00}", fieldId: nameof(ModConfig.ClockWarningTime));
     }
 }

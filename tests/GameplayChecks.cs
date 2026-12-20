@@ -28,7 +28,7 @@ internal static class GameplayChecks
             mod.Config.EnableMod = false;
             check(GamePatches.ClockLimit() == 2600 && GamePatches.TimedPassOutTime() == 2600
                 && GamePatches.EmergencyPassOutTime() == 2800, "Disabling the mod must restore vanilla clock and pass-out thresholds immediately.");
-            check(GamePatches.GetClockColor() == Color.Red && GamePatches.ClockShakeDuration() == 2000,
+            check(GamePatches.ClockWarningStartTime() == 2400 && GamePatches.ClockShakeDuration() == 2000,
                 "Disabled mode must restore the native late-hour clock warnings.");
             Farmer farmer = (Farmer)RuntimeHelpers.GetUninitializedObject(typeof(Farmer));
             AccessTools.Field(typeof(Farmer), nameof(Farmer.isInBed)).SetValue(farmer, new NetBool());

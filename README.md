@@ -32,8 +32,10 @@ With **Generic Mod Config Menu** installed, open its mod options and select **I 
 | Enable progressive fatigue | On | Apply fatigue after all-nighters. Turn off to remove the penalties and pause progress. |
 | Show fatigue bar | On | Show a purple gauge beside health and energy from fatigue level 1. |
 | Show time until next fatigue level | On | Show the game time remaining in the gauge's hover tooltip. |
+| Show red clock warning | Off | Turn the time red from the chosen hour until the next day. Keeps shaking and fatigue bubbles disabled. |
+| Red warning starts at | 04:00 | Choose from 06:00 to the following 05:50, in ten-minute steps. Requires the red warning option. |
 
-Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping and fatigue. Each player chooses their sunrise, gauge and countdown settings. Farmhand gameplay preferences apply in their own saves.
+Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping and fatigue. Each player chooses their sunrise, gauge, countdown and clock warning settings. Farmhand gameplay preferences apply in their own saves.
 
 To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control sunrise, uncheck this option. Without GMCM, launch the game once with ICGNS, close it, then edit `Mods/ICGNS/config.json`:
 
@@ -44,11 +46,15 @@ To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control 
   "SellAt6AM": false,
   "EnableFatigue": true,
   "ShowFatigueBar": true,
-  "ShowFatigueCountdown": true
+  "ShowFatigueCountdown": true,
+  "EnableClockWarning": false,
+  "ClockWarningTime": 2800
 }
 ```
 
 The JSON above shows the defaults. Restart after editing it manually. Set `EnableSunrise` to `false` to let another mod handle lighting; this leaves the 6AM day change and shipping rules active. Setting `EnableMod` to `false` restores vanilla gameplay; retained shipping items are still recovered safely.
+
+For `ClockWarningTime`, use Stardew's extended HHmm notation: `2400` is midnight, `2800` is 04:00 and `2950` is 05:50. Ordinary after-midnight values such as `400` for 04:00 also work. Choose a valid ten-minute time; invalid values fall back to 04:00. Set `EnableClockWarning` to `true` to use it.
 
 ## Features
 
@@ -59,7 +65,7 @@ The JSON above shows the defaults. Restart after editing it manually. Set `Enabl
 - Stay on the same Mines, Skull Cavern or Volcano Dungeon floor at 6AM, with your position and the floor's contents preserved.
 - Visible scene with localized saving text in the bottom-left during ordinary 6AM transitions; the scene briefly freezes while saving.
 - Optional Generic Mod Config Menu checkboxes for the mod, sunrise, dawn shipping and fatigue.
-- Normal late-hour clock colors, without shaking or hourly fatigue bubbles.
+- Optional red clock warning at a configurable time, without shaking or hourly fatigue bubbles. Off by default.
 - Short morning notification: "6AM, a new day begins!"
 - English and French messages.
 

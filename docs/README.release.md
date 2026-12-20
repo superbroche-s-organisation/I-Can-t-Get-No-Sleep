@@ -19,7 +19,7 @@ For an update, close the game and replace the previous installation with the new
 
 ## Configuration
 
-If **Generic Mod Config Menu** is installed, open its mod options and select **I Can't Get No Sleep**. Select **Save** after changing these checkboxes:
+If **Generic Mod Config Menu** is installed, open its mod options and select **I Can't Get No Sleep**. Select **Save** after changing these options:
 
 | Option | Default | Effect |
 | --- | --- | --- |
@@ -29,8 +29,10 @@ If **Generic Mod Config Menu** is installed, open its mod options and select **I
 | Enable progressive fatigue | On | Applies fatigue after all-nighters. Turn off to remove penalties and pause progress. |
 | Show fatigue bar | On | Shows a purple fatigue gauge beside health/energy from level 1. Hiding it does not remove fatigue penalties. Personal display setting. |
 | Show time until next fatigue level | On | Displays the remaining game time when hovering over the gauge. Personal display setting. |
+| Show red clock warning | Off | Colors the time red from the selected hour until the next day, without shaking or fatigue bubbles. Personal display setting. |
+| Red warning starts at | 04:00 | Choose from 06:00 to the following 05:50, in ten-minute steps. Requires the red warning option. |
 
-Changes apply without restarting. In multiplayer, the host controls the mod switch, dawn shipping and fatigue. Each player chooses their sunrise, gauge and countdown settings. Farmhand gameplay preferences apply in their own saves.
+Changes apply without restarting. In multiplayer, the host controls the mod switch, dawn shipping and fatigue. Each player chooses their sunrise, gauge, countdown and clock warning settings. Farmhand gameplay preferences apply in their own saves.
 
 To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod handle sunrise, uncheck the option. Without GMCM, launch the game once with ICGNS and close it. In `Mods/ICGNS/config.json`, set:
 
@@ -41,11 +43,15 @@ To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod handle s
   "SellAt6AM": false,
   "EnableFatigue": true,
   "ShowFatigueBar": true,
-  "ShowFatigueCountdown": true
+  "ShowFatigueCountdown": true,
+  "EnableClockWarning": false,
+  "ClockWarningTime": 2800
 }
 ```
 
 The JSON shows the defaults. Restart after editing it manually. Set `EnableSunrise` to `false` to leave lighting to another mod. This keeps the 6AM day change and shipping behavior active. Disabling `EnableMod` restores normal gameplay; retained shipping items are still recovered safely.
+
+Enable `EnableClockWarning` to turn the time red from `ClockWarningTime`. Use extended HHmm values: `2400` means midnight, `2800` means 04:00 and `2950` means 05:50. Ordinary after-midnight values such as `400` also work. Times use ten-minute steps; invalid values fall back to 04:00.
 
 ## Main features
 
@@ -58,7 +64,7 @@ The JSON shows the defaults. Restart after editing it manually. Set `EnableSunri
 - Keeps ordinary 6AM transitions visible with the game's localized saving text in the bottom-left; the scene briefly freezes during saving. Special overnight events and required level-up menus retain their native screens.
 - Adds optional Generic Mod Config Menu checkboxes for the mod, sunrise, dawn shipping and fatigue, with English and French labels.
 - Limits repeated failed standard NPC and animal path searches during extended nights. Captures the scene on the GPU for the quiet save at 6AM.
-- Removes the late-hour red clock, shaking clock, and hourly fatigue bubbles.
+- Keeps the clock's normal color by default, with an optional red warning at a customizable time. Clock shaking and hourly fatigue bubbles stay disabled.
 - Shows a short morning message: "6AM, a new day begins!"
 - Includes English and French messages.
 
@@ -81,7 +87,7 @@ A purple **F** gauge appears next to the health and energy bars only after reach
 - SMAPI **4.5.2 or later**.
 - Windows 64-bit; compiled and checked against the Windows game installation.
 
-No additional mod is required. Harmony is provided by SMAPI. **Generic Mod Config Menu** is optional and enables the in-game checkboxes.
+No additional mod is required. Harmony is provided by SMAPI. **Generic Mod Config Menu** is optional and enables the in-game settings.
 
 ## Multiplayer
 

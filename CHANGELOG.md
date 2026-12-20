@@ -4,6 +4,10 @@ Changes are listed from newest to oldest. Earlier versions were private developm
 
 ## Unreleased
 
+### Added
+
+- Optional red clock warning with a configurable start time in Generic Mod Config Menu, adjustable in ten-minute steps from 06:00 to the following 05:50. The warning defaults to off with a 04:00 threshold and resets at the new day. Each player chooses their own setting, including with ItsStardewTime installed. Clock shaking and hourly fatigue bubbles remain suppressed.
+
 ### Fixed
 
 - Capture each player's awake position and energy when the shared new-day transition starts, including farmhands receiving it before their local 6 AM tick. Players in different locations retain their own positions and occupied dungeon floors.
