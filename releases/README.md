@@ -36,7 +36,11 @@ Commit the verified `releases/ICGNS-<version>.zip` to `main`. In GitHub Actions,
 
 The workflow validates the ZIP against the tagged source files, attaches it, updates the release title and notes, and then removes any extra custom source ZIP from the release. GitHub's automatic source archives remain available. A different existing mod ZIP is never overwritten.
 
-## Current v2.0.0 package
+## Current v2.1.0 package
+
+`ICGNS-2.1.0.zip` adds multiplayer dawn fixes, a configurable red clock warning, and independent GMCM controls for fatigue relief from consumables and diminishing food energy gains. It passed 786 automated checks with the real game and SMAPI libraries, including GPU rendering and native meal completion. The multiplayer dawn fix was also verified in eight live LAN scenarios. See the [release notes](../docs/RELEASE-2.1.0.md).
+
+## Existing v2.0.0 package
 
 `ICGNS-2.0.0.zip` adds configurable progressive fatigue, its HUD gauge and countdown, location-aware dawn music, and performance fixes for late-night pathfinding and dawn capture. It passed 605 automated checks with the installed game and SMAPI libraries, including GPU rendering. See the [release notes](../docs/RELEASE-2.0.0.md).
 

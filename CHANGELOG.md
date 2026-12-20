@@ -2,7 +2,7 @@
 
 Changes are listed from newest to oldest. Earlier versions were private development builds.
 
-## Unreleased
+## 2.1.0 — 2026-12-20
 
 ### Added
 
@@ -17,6 +17,11 @@ Changes are listed from newest to oldest. Earlier versions were private developm
 - Accept a farmhand's active copy of a permanent map when recording an awake position.
 - Preserve awake players' energy, health and exhaustion from their own transition snapshot. Late sleepers use the game's 2 AM recovery limit, avoiding the extra energy loss triggered by extended times after 3 AM.
 - Require every connected player to accept sleep or genuinely pass out before the host can skip the night before 6 AM. A delayed sleep-state packet is retried and cancelling sleep revokes the request. Awake players can continue until the automatic 6 AM day change.
+
+### Validation
+
+- Passed 786 automated checks with the installed Stardew Valley 1.6.15 and SMAPI 4.5.2 libraries, including GPU rendering, native meal completion, Energy Tonic, independent GMCM settings, persistence, host-setting synchronization and the day-transition patches.
+- The multiplayer dawn fix was also verified in eight live LAN scenarios using two game processes, including different locations and mixed sleep. Consumable configuration is covered by automated host/client-context checks; Internet latency, reconnects and split-screen sessions require further live validation.
 
 ## 2.0.0 — 2026-11-07
 

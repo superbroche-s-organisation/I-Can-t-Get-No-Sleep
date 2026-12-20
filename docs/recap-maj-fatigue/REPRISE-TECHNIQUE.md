@@ -35,7 +35,7 @@ Le contexte de compatibilité du projet est Stardew Valley **1.6.15, build 24356
 
 `FatigueProgress` stocke deux entiers longs et un compteur entier de nuits :
 
-- `AwakeMinutes` : minutes de fatigue accumulées depuis la première aube sans sommeil, diminuées par les consommables énergétiques dans les changements non publiés ;
+- `AwakeMinutes` : minutes de fatigue accumulées depuis la première aube sans sommeil, diminuées par les consommables énergétiques depuis la v2.1.0 ;
 - `LastMinute` : dernier instant de jeu observé, exprimé en minutes absolues ;
 - `SleeplessNights` : nuits blanches consécutives, incrémentées à l'aube et réinitialisées par le vrai sommeil ou l'épuisement nocturne, indépendamment de la diminution de fatigue en mangeant.
 
@@ -70,7 +70,7 @@ La progression est enregistrée dans :
 Farmer.modData["Tom.ICGNS/Fatigue"]
 ```
 
-Format actuel non publié : `AwakeMinutes|LastMinute|SleeplessNights`, écrit en culture invariante. L'ancien format à deux champs reste lu, en estimant les nuits par `AwakeMinutes / 1440 + 1`. Une valeur absente ou invalide est ignorée. Les données sont propres à chaque joueur ; le chargement recale le dernier instant observé sans augmenter le nombre de nuits passées déconnecté.
+Format depuis la v2.1.0 : `AwakeMinutes|LastMinute|SleeplessNights`, écrit en culture invariante. L'ancien format à deux champs reste lu, en estimant les nuits par `AwakeMinutes / 1440 + 1`. Une valeur absente ou invalide est ignorée. Les données sont propres à chaque joueur ; le chargement recale le dernier instant observé sans augmenter le nombre de nuits passées déconnecté.
 
 L'identifiant de l'effet natif est aussi `Tom.ICGNS/Fatigue`. Il est de durée infinie et utilise `Game1.buffsIcons`, index 7. Le nom et la description sont traduits.
 
@@ -86,7 +86,7 @@ Avant de recalculer le plafond, le code restitue le malus de son propre effet au
 6. **Début de journée** : un rafraîchissement est demandé ; les gardes évitent de lire une transition de date/heure inachevée.
 7. **Écran partagé** : l'objet d'affichage est un `PerScreen<Fatigue>`.
 8. **Retour au titre** : les objets de fatigue par écran sont réinitialisés.
-9. **Consommation terminée (ajout non publié)** : le patch de `Farmer.doneEating` transmet la valeur native d'énergie à `Fatigue.Refresh` avant la récupération d'énergie. `FatigueProgress.Recover` retire dix minutes par point d'énergie, borne la dette à zéro et conserve l'ancre temporelle. Le recalcul immédiat met à jour jauge, compte à rebours et malus. Les simples consultations de valeur énergétique, les joueurs distants et les objets sans énergie positive ne donnent pas de récupération.
+9. **Consommation terminée (v2.1.0)** : le patch de `Farmer.doneEating` transmet la valeur native d'énergie à `Fatigue.Refresh` avant la récupération d'énergie. Par défaut, `FatigueProgress.Recover` retire dix minutes par point d'énergie, borne la dette à zéro et conserve l'ancre temporelle. Le recalcul immédiat met à jour jauge, compte à rebours et malus. Les simples consultations de valeur énergétique, les joueurs distants et les objets sans énergie positive ne donnent pas de récupération.
 
 ## Barre de fatigue
 

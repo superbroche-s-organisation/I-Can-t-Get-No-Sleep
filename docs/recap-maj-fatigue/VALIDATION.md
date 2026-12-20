@@ -2,6 +2,15 @@
 
 État au **7 novembre 2026** pour les changements de `codex/progressive-fatigue` intégrés à la v2.0.0.
 
+## Release 2.1.0 — 20 décembre 2026
+
+- Compilation avec les DLL réelles de Stardew Valley 1.6.15 (build 24356) et SMAPI 4.5.2.
+- **786 vérifications automatisées**, rendu GPU inclus : consommation native, tonique énergétique, paramètres GMCM indépendants, sauvegarde/réinitialisation, taux personnalisés, valeurs invalides, paramètres de l'hôte appliqués aux invités et patches du passage de journée.
+- Le correctif d'aube multijoueur a aussi été vérifié dans les huit scénarios LAN détaillés plus bas. Les options de consommables sont couvertes par des contextes d'hôte/invité automatisés ; elles n'ont pas fait l'objet d'une nouvelle session LAN dédiée.
+- ZIP officiel : `releases/ICGNS-2.1.0.zip`, validé par `scripts/Test-ReleasePackage.ps1` avant publication. Les versions antérieures et leurs paquets sont conservés.
+
+Les sections suivantes conservent les résultats historiques et les limites des sessions en jeu.
+
 ## Résultats vérifiés
 
 | Vérification | Résultat |

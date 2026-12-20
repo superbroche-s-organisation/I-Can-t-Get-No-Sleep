@@ -12,6 +12,8 @@ Ce dossier est une nouvelle synthèse du travail présent dans le dépôt. Il ne
 
 La fatigue progressive, sa jauge et le compte à rebours font partie de la version **2.0.0**. Les changements figurent dans le [changelog](../../CHANGELOG.md).
 
+La version **2.1.0** ajoute les correctifs de synchronisation multijoueur, l'avertissement rouge configurable et les réglages de récupération et d'efficacité des consommables.
+
 La branche a été compilée contre les DLL réelles de Stardew Valley et SMAPI. Les vérifications incluent le rendu GPU, une sauvegarde à l'aube en solo et l'activation de la fatigue en jeu. Le correctif multijoueur suivant la v2.0.0 a aussi passé huit scénarios LAN avec deux processus du jeu. Les détails sont dans [VALIDATION.md](VALIDATION.md).
 
 ## Objectif
@@ -51,8 +53,8 @@ Pour une capacité normale de 270 points d'énergie, les cinq premiers malus val
 | Véritable évanouissement nocturne par épuisement | Efface la fatigue lors du passage au lendemain. |
 | Passage automatique à 6 h après une nuit blanche | Conserve le compteur et ses malus. |
 | Vente du bac à 6 h activée | Ne compte pas comme du sommeil ; la fatigue continue. |
-| Nourriture et boissons énergétiques (ajout non publié) | Retirent 10 minutes de fatigue par point d'énergie de l'objet, bonus de qualité compris, même à énergie pleine. Café : 30 minutes ; triple espresso : 1 h 20. Jauge et malus sont recalculés immédiatement. |
-| Énergie rendue par les consommables (ajout non publié) | 90 % après une nuit blanche, 80 % après deux, jusqu'à un minimum de 25 % à partir de huit. Compteur propre au joueur, conservé en mangeant et réinitialisé par le vrai sommeil ou l'épuisement nocturne. Santé et diminution de fatigue gardent leur efficacité entière. |
+| Nourriture et boissons énergétiques (v2.1.0) | Par défaut, retirent 10 minutes de fatigue par point d'énergie de l'objet, bonus de qualité compris, même à énergie pleine. Café : 30 minutes ; triple espresso : 1 h 20. Jauge et malus sont recalculés immédiatement. |
+| Énergie rendue par les consommables (v2.1.0) | Par défaut, 90 % après une nuit blanche, 80 % après deux, jusqu'à un minimum de 25 % à partir de huit. Compteur propre au joueur, conservé en mangeant et réinitialisé par le vrai sommeil ou l'épuisement nocturne. Santé et diminution de fatigue gardent leur efficacité entière. |
 | Autres bonus d'énergie ou de vitesse | Restent indépendants ; la fatigue recalcule son propre malus. |
 | Chargement de partie ou reconnexion | Conserve la progression et recale l'horloge sans facturer le temps passé déconnecté. |
 | Désactivation de la fatigue ou du mod | Retire l'effet et met le compteur en pause. |
@@ -73,7 +75,7 @@ Les sauvegardes existantes commencent à suivre la fatigue à partir de leur pre
 - La case **Afficher la barre de fatigue**, activée par défaut dans GMCM, correspond à `ShowFatigueBar: true` dans `config.json`. C'est une préférence visuelle propre à chaque joueur.
 - La case **Afficher le temps avant le prochain palier** (`ShowFatigueCountdown: true`) ajoute le temps de jeu restant dans l'infobulle de la jauge.
 - La case **Activer la fatigue progressive** (`EnableFatigue: true`) contrôle les malus et la progression. En multijoueur, l'hôte décide pour sa partie. Masquer la barre conserve les malus et l'effet natif.
-- Les ajouts non publiés permettent d'activer séparément la récupération de fatigue par les consommables et leur perte d'efficacité énergétique. Trois curseurs règlent les minutes retirées par point d'énergie (0–60, défaut 10), les points de pourcentage perdus par nuit (0–100, défaut 10) et l'efficacité minimale (1–100 %, défaut 25 %). L'hôte contrôle ces cinq réglages ; les changements sont immédiats et conservent les compteurs. Les infobulles affichent les taux actifs.
+- La version 2.1.0 permet d'activer séparément la récupération de fatigue par les consommables et leur perte d'efficacité énergétique. Trois curseurs règlent les minutes retirées par point d'énergie (0–60, défaut 10), les points de pourcentage perdus par nuit (0–100, défaut 10) et l'efficacité minimale (1–100 %, défaut 25 %). L'hôte contrôle ces cinq réglages ; les changements sont immédiats et conservent les compteurs. Les infobulles affichent les taux actifs.
 - Les données et l'affichage sont séparés par joueur et par écran. Les nuits mixtes ont été vérifiées en LAN avec deux processus. L'écran partagé reste à vérifier.
 
 ## Contenu du dossier

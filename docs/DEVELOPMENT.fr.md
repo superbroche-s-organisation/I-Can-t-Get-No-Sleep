@@ -30,7 +30,7 @@ Les mini-bacs sont pris en compte : leur contenu invendu est transféré dans le
 ## Installation
 
 1. Fermez Stardew Valley.
-2. Après compilation, ouvrez `artifacts/ICGNS-2.0.0.zip` et extrayez le dossier **ICGNS** dans le dossier `Mods` du jeu. Si vous remplacez une version précédente, conservez votre `config.json`.
+2. Après compilation, ouvrez `artifacts/ICGNS-2.1.0.zip` et extrayez le dossier **ICGNS** dans le dossier `Mods` du jeu. Si vous remplacez une version précédente, conservez votre `config.json`.
 3. Relancez le jeu avec SMAPI.
 
 Le dossier installé doit contenir :
@@ -100,7 +100,7 @@ Installez la même version chez l'hôte **et chez chaque joueur**, y compris en 
 - Annuler son choix de dormir rétablit le statut « éveillé ».
 - L'hôte contrôle `EnableMod`, `SellAt6AM` et `EnableFatigue`, avec synchronisation par les données natives du joueur hôte. Lorsque la vente à 6 h est activée, les bacs des joueurs connectés sont vendus à 6 h même sans sommeil. Les bacs personnels des joueurs déconnectés restent conservés.
 
-Le support multijoueur est implémenté ; une session réelle à plusieurs reste à vérifier. Le mod respecte les pauses et la vitesse du temps du jeu. L'affichage de l'horloge d'**ItsStardewTime** est aussi adapté pour retirer sa couleur rouge tardive ; son contrôle de vitesse reste actif.
+Le correctif multijoueur a passé huit scénarios LAN avec deux processus du jeu, sur des cartes distinctes et avec des nuits mixtes. Les réglages de consommables sont vérifiés dans des contextes d'hôte et d'invité automatisés. Les sessions Internet, les reconnexions et l'écran partagé restent à contrôler. Le mod respecte les pauses et la vitesse du temps du jeu. L'affichage d'**ItsStardewTime** suit le réglage de couleur de l'horloge ; son contrôle de vitesse reste actif.
 
 ### Saccades après 2 h
 
@@ -135,6 +135,8 @@ dotnet run --project tests/fatigue-logic/ICGNS.Fatigue.Tests.csproj --configurat
 Ces mêmes vérifications sont incluses dans le lanceur de tests complet. Elles couvrent les seuils, les pauses, les sauts d'horloge, minuit et 6 h, les plafonds, le sommeil, la sérialisation, les données invalides et la reprise après déconnexion. Elles ne valident pas l'API native ni le rendu en jeu.
 
 La version 2.0.0 est compilée avec les DLL du jeu et de SMAPI. Les tests couvrent les règles de fatigue, les seuils de la jauge, son placement, la configuration et le rendu GPU. Le passage à 6 h et la bascule du système de fatigue ont aussi été testés en solo. Le [récapitulatif de validation](recap-maj-fatigue/VALIDATION.md) liste les scénarios à vérifier en jeu, notamment le multijoueur et l'écran partagé.
+
+La version **2.1.0** ajoute les correctifs multijoueur, l'avertissement rouge configurable et les réglages de consommables. Elle passe **786 vérifications automatisées**, dont la consommation native, les contrôles GMCM, la synchronisation des paramètres de l'hôte et le rendu GPU. Son ZIP compilé est validé avant publication et conservé dans `releases/ICGNS-2.1.0.zip`.
 
 ## Compilation et vérifications
 
