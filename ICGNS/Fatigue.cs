@@ -58,7 +58,8 @@ internal sealed class Fatigue
         // Fatigue relief still uses the item's full value. Only stamina gains
         // decrease; eating never resets the consecutive-night counter.
         Refresh(energy);
-        return Progress?.FoodEnergy(energy) ?? energy;
+        return Progress is { } progress && GameplaySettings.ConsumableEnergyPenaltyEnabled
+            ? progress.FoodEnergy(energy, GameplaySettings.ConsumableEnergyLossPerNight, GameplaySettings.MinimumConsumableEnergyPercent) : energy;
     }
 
     internal void Refresh(int consumedEnergy = 0)
@@ -72,8 +73,8 @@ internal sealed class Fatigue
         bool hasSavedProgress = farmer.modData.TryGetValue(ProgressKey, out string? saved);
         FatigueProgress? previousProgress = FatigueProgress.Parse(saved);
         FatigueProgress? progress = enabled && wasEnabled != false ? previousProgress?.Advance(now) : previousProgress?.Rebase(now);
-        if (enabled && consumedEnergy > 0)
-            progress = progress?.Recover(consumedEnergy);
+        if (consumedEnergy > 0 && GameplaySettings.ConsumableFatigueRecoveryEnabled)
+            progress = progress?.Recover(consumedEnergy, GameplaySettings.FatigueRecoveryMinutesPerEnergy);
         if (progress != previousProgress || hasSavedProgress && previousProgress is null)
             Write(farmer, progress);
         wasEnabled = enabled;
@@ -94,7 +95,8 @@ internal sealed class Fatigue
         float speedPenalty = clock.SpeedPenalty;
         string name = ModEntry.Instance.Helper.Translation.Get("fatigue.name", new { level });
         string description = ModEntry.Instance.Helper.Translation.Get("fatigue.description",
-            new { energyPercent = clock.EnergyReductionPercent, speed = speedPenalty, foodEnergyPercent = clock.FoodEnergyPercent });
+            new { energyPercent = clock.EnergyReductionPercent, speed = speedPenalty, foodEnergyPercent = GameplaySettings.FoodEnergyPercent(clock),
+                recoveryMinutes = GameplaySettings.ConsumableFatigueRecoveryEnabled ? GameplaySettings.FatigueRecoveryMinutesPerEnergy : 0 });
         if (current is null || current.effects.MaxStamina.Value != -energyPenalty
             || current.effects.Speed.Value != -speedPenalty || current.displayName != name || current.description != description)
         {

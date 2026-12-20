@@ -44,7 +44,7 @@ Aucun réglage n'est nécessaire. Le projet produit le ZIP dans son propre dossi
 
 ### Configuration
 
-Avec **Generic Mod Config Menu**, ouvrez les options des mods et sélectionnez **I Can't Get No Sleep**. Les cases apparaissent dans cet ordre :
+Avec **Generic Mod Config Menu**, ouvrez les options des mods et sélectionnez **I Can't Get No Sleep**. Les réglages apparaissent dans cet ordre :
 
 | Option | Défaut | Effet |
 | --- | --- | --- |
@@ -52,10 +52,17 @@ Avec **Generic Mod Config Menu**, ouvrez les options des mods et sélectionnez *
 | Activer le lever du soleil | Activé | Éclairage progressif entre 4 h et 6 h. |
 | Vendre le bac d'expédition à 6 h | Désactivé | Vente, bilan et fondus natifs à 6 h, puis retour à la position conservée. |
 | Activer la fatigue progressive | Activé | Applique les malus après les nuits blanches. Désactiver retire l'effet et met le compteur en pause. |
+| Consommables : réduire la fatigue | Activé | Les aliments et boissons énergétiques retirent de la fatigue, indépendamment de la perte d'efficacité. |
+| Minutes retirées par point d'énergie | 10 | De 0 à 60 minutes de fatigue par point d'énergie nominale de l'objet. Zéro retire cet effet. |
+| Activer la perte d'efficacité | Activé | Les nuits blanches réduisent l'énergie rendue. Décocher restaure les gains complets sans effacer le compteur de nuits. |
+| Perte d'efficacité par nuit blanche | 10 % | De 0 à 100 points de pourcentage par nuit blanche. Zéro conserve la pleine efficacité. |
+| Efficacité minimale des consommables | 25 % | Plancher réglable de 1 à 100 %. Un objet énergétique rend au moins un point d'énergie. |
 | Afficher la barre de fatigue | Activé | Jauge violette près de la vie et de l'énergie, visible dès le palier 1. Réglage personnel d'affichage uniquement. |
 | Afficher le temps avant le prochain palier | Activé | Affiche le temps de jeu restant au survol de la jauge. Réglage personnel. |
+| Afficher l'heure en rouge | Désactivé | Colore l'heure à partir de l'horaire choisi. Réglage personnel. |
+| Début de l'avertissement rouge | 04:00 | De 06:00 à 05:50 le lendemain, par pas de dix minutes. |
 
-Les changements s'appliquent sans redémarrer. Utilisez **Sauvegarder** pour les conserver. GMCM reste facultatif. En multijoueur, l'hôte décide de l'activation du mod, de la vente à 6 h et de la fatigue. Le lever du soleil, la jauge et le compte à rebours restent propres à chaque joueur.
+Les changements s'appliquent sans redémarrer. Utilisez **Sauvegarder** pour les conserver. GMCM reste facultatif. En multijoueur, l'hôte décide de l'activation du mod, de la vente à 6 h, de la fatigue et des cinq réglages des consommables. Le lever du soleil, la jauge, le compte à rebours et l'avertissement rouge restent propres à chaque joueur.
 
 Sans GMCM, lancez une fois le jeu avec ICGNS puis fermez-le. Les réglages par défaut de `Mods/ICGNS/config.json` sont :
 
@@ -65,12 +72,21 @@ Sans GMCM, lancez une fois le jeu avec ICGNS puis fermez-le. Les réglages par d
   "EnableSunrise": true,
   "SellAt6AM": false,
   "EnableFatigue": true,
+  "EnableConsumableFatigueRecovery": true,
+  "FatigueRecoveryMinutesPerEnergy": 10,
+  "EnableConsumableEnergyPenalty": true,
+  "ConsumableEnergyLossPerNight": 10,
+  "MinimumConsumableEnergyPercent": 25,
   "ShowFatigueBar": true,
-  "ShowFatigueCountdown": true
+  "ShowFatigueCountdown": true,
+  "EnableClockWarning": false,
+  "ClockWarningTime": 2800
 }
 ```
 
 Relancez le jeu après une modification manuelle du JSON. Pour laisser **Dynamic Dawn/Dusk**, **Golden Hours** ou un autre mod gérer l'aube, passez `EnableSunrise` à `false`. Le passage au lendemain à 6 h, la sauvegarde et les règles d'expédition restent actifs. `EnableMod: false` rétablit le comportement natif ; les objets invendus stockés par ICGNS sont tout de même récupérés sans perte.
+
+Les deux effets des consommables sont indépendants et nécessitent la fatigue progressive. Changer uniquement leurs réglages conserve la dette et le nombre de nuits blanches ; réactiver la perte d'efficacité utilise ce nombre conservé. Les valeurs numériques hors limites sont bornées aux plages du menu.
 
 Pour passer d'une version de test à ICGNS, fermez le jeu et retirez le dossier de la version de test avant d'installer le nouveau dossier **ICGNS**. Les deux versions ne doivent pas être chargées ensemble. Les objets conservés et les marqueurs de position de la version de test sont repris automatiquement avec l'identifiant **Tom.ICGNS** au chargement.
 

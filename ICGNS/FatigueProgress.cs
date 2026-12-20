@@ -13,10 +13,16 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
     internal int? MinutesUntilNextLevel => Level == int.MaxValue ? null : MinutesPerLevel - (int)(AwakeMinutes % MinutesPerLevel);
     internal int EnergyReductionPercent => Math.Min(Level, 5) * 10;
     internal float SpeedPenalty => Math.Min(Math.Max(Level - 2, 0), 8) * 0.25f;
-    internal int FoodEnergyPercent => Math.Max(25, 100 - Math.Min(SleeplessNights, 8) * 10);
+    internal int FoodEnergyPercent => GetFoodEnergyPercent();
 
-    internal int FoodEnergy(int energy)
-        => energy <= 0 ? energy : Math.Max(1, (int)Math.Round((double)energy * FoodEnergyPercent / 100, MidpointRounding.AwayFromZero));
+    internal int GetFoodEnergyPercent(int lossPerNight = 10, int minimumPercent = 25)
+    {
+        int reduction = (int)Math.Min(100, (long)Math.Max(0, SleeplessNights) * Math.Clamp(lossPerNight, 0, 100));
+        return Math.Max(Math.Clamp(minimumPercent, 1, 100), 100 - reduction);
+    }
+
+    internal int FoodEnergy(int energy, int lossPerNight = 10, int minimumPercent = 25)
+        => energy <= 0 ? energy : Math.Max(1, (int)Math.Round((double)energy * GetFoodEnergyPercent(lossPerNight, minimumPercent) / 100, MidpointRounding.AwayFromZero));
 
     internal int EnergyPenalty(float normalMaximum)
         => (int)Math.Floor(Math.Max(0, normalMaximum) * EnergyReductionPercent / 100d);
@@ -35,8 +41,8 @@ internal readonly record struct FatigueProgress(long AwakeMinutes, long LastMinu
     // Loading a save or rejoining must not charge time spent disconnected.
     internal FatigueProgress Rebase(long now) => this with { LastMinute = now };
 
-    internal FatigueProgress Recover(int energy)
-        => this with { AwakeMinutes = Math.Max(0, AwakeMinutes - Math.Max(0L, energy) * RecoveryMinutesPerEnergy) };
+    internal FatigueProgress Recover(int energy, int minutesPerEnergy = RecoveryMinutesPerEnergy)
+        => this with { AwakeMinutes = Math.Max(0, AwakeMinutes - Math.Max(0L, energy) * Math.Max(0L, minutesPerEnergy)) };
 
     internal static FatigueProgress? FinishNight(FatigueProgress? previous, bool enabled, bool slept,
         bool reachedDawn, long nextDawn)

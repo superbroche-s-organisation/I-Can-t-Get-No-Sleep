@@ -193,6 +193,51 @@ internal static class FoodRecoveryChecks
             Eat(local, gold);
             check(Fatigue.Read(local) is null && local.Stamina == 10 + goldEnergy,
                 "A real sleeper must regain full native food energy on the next meal, independently of another player's debt.");
+
+            SetDebt(1460, 3);
+            mod.Config.EnableConsumableFatigueRecovery = false;
+            local.stamina = 10;
+            Eat(local, gold);
+            check(Fatigue.Read(local)?.AwakeMinutes == 1460 && Fatigue.Read(local)?.SleeplessNights == 3
+                && local.Stamina == 10 + (int)Math.Round((double)goldEnergy * 70 / 100, MidpointRounding.AwayFromZero),
+                "Disabling fatigue relief must leave the independent energy penalty active in native consumption.");
+            mod.Config.EnableConsumableFatigueRecovery = true;
+            mod.Config.FatigueRecoveryMinutesPerEnergy = 5;
+            mod.Config.EnableConsumableEnergyPenalty = false;
+            local.stamina = 10;
+            Eat(local, gold);
+            check(Fatigue.Read(local)?.AwakeMinutes == 1460 - goldEnergy * 5 && local.Stamina == 10 + goldEnergy
+                && GameplaySettings.FoodEnergyPercent(Fatigue.Read(local)!.Value) == 100,
+                "A custom relief rate must apply immediately while disabling energy loss restores native gains and tooltips.");
+            mod.Config.EnableConsumableEnergyPenalty = true;
+            mod.Config.ConsumableEnergyLossPerNight = 20;
+            mod.Config.MinimumConsumableEnergyPercent = 50;
+            check(GamePatches.ConsumeFoodEnergy(espresso, local) == 4 && Fatigue.Read(local)?.SleeplessNights == 3
+                && GameplaySettings.FoodEnergyPercent(Fatigue.Read(local)!.Value) == 50,
+                "Re-enabling energy loss must use retained nights and custom loss/minimum settings without resetting progress.");
+            mod.Config.FatigueRecoveryMinutesPerEnergy = 0;
+            FatigueProgress zeroRate = Fatigue.Read(local)!.Value;
+            GamePatches.ConsumeFoodEnergy(coffee, local);
+            check(Fatigue.Read(local) == zeroRate, "A zero relief rate must preserve fatigue debt even with the checkbox enabled.");
+            foreach (bool zeroLoss in new[] { true, false })
+            {
+                mod.Config.ConsumableEnergyLossPerNight = zeroLoss ? 0 : 20;
+                mod.Config.MinimumConsumableEnergyPercent = zeroLoss ? 25 : 100;
+                local.stamina = 10;
+                Eat(local, Food("349"));
+                check(local.Stamina == local.MaxStamina && GamePatches.ConsumeFoodEnergy(espresso, local) == 8,
+                    "Zero loss or a one-hundred-percent floor must restore Energy Tonic's native refill and full food gains.");
+            }
+            mod.Config.EnableConsumableEnergyPenalty = false;
+            local.stamina = 10;
+            Eat(local, Food("349"));
+            check(local.Stamina == local.MaxStamina, "Disabling only the energy penalty must restore the native tonic refill.");
+            mod.Config.FatigueRecoveryMinutesPerEnergy = int.MaxValue;
+            mod.Config.ConsumableEnergyLossPerNight = -1;
+            mod.Config.MinimumConsumableEnergyPercent = int.MaxValue;
+            check(GameplaySettings.FatigueRecoveryMinutesPerEnergy == 60 && GameplaySettings.ConsumableEnergyLossPerNight == 0
+                && GameplaySettings.MinimumConsumableEnergyPercent == 100,
+                "Runtime configuration reads must safely clamp invalid manual numeric values.");
         }
         finally
         {

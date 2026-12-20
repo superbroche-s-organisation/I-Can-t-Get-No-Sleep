@@ -123,6 +123,15 @@ internal static class FatigueChecks
             "Legacy two-field fatigue saves must migrate without losing their debt or resetting energy efficiency to rested.");
         check(FatigueProgress.Parse(depleted.Serialize()) == depleted,
             "New saves must retain the exact consecutive-night count independently of fatigue relief.");
+        check(depleted.Recover(3, 5).AwakeMinutes == 1425 && depleted.Recover(3, 0) == depleted
+            && depleted.Recover(3, -10) == depleted, "Custom fatigue recovery must honor the rate, including zero and invalid negative values.");
+        check(new FatigueProgress(0, dawn, 2).GetFoodEnergyPercent(20, 40) == 60
+            && depleted.GetFoodEnergyPercent(20, 40) == 40, "Custom loss and minimum efficiency must determine the energy curve.");
+        check(depleted.FoodEnergy(8, 0, 25) == 8 && depleted.FoodEnergy(8, 100, 100) == 8,
+            "Zero loss or one hundred percent minimum efficiency must restore normal gains.");
+        check(depleted.GetFoodEnergyPercent(int.MaxValue, int.MinValue) == 1
+            && depleted.GetFoodEnergyPercent(int.MinValue, int.MaxValue) == 100,
+            "Invalid manual percentage values must be bounded safely without overflowing.");
 
         check(FatigueProgress.FinishNight(clock, true, true, false, rejoinTime) is null,
             "Accepted sleep or genuine overnight exhaustion must clear the saved debt.");

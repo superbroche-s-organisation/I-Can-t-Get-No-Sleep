@@ -30,12 +30,17 @@ With **Generic Mod Config Menu** installed, open its mod options and select **I 
 | Enable sunrise | On | Gradually brighten outdoors from 4AM to 6AM. Turn off to use another lighting mod. |
 | Sell shipping bin at 6AM | Off | Sell even when staying awake: normal fade, shipping summary/save, then fade back to your position. Empty bins use the normal save screen. |
 | Enable progressive fatigue | On | Apply fatigue after all-nighters. Turn off to remove the penalties and pause progress. |
+| Consumables reduce fatigue | On | Allow energy-restoring food and drinks to reduce fatigue. Independent of energy efficiency loss. |
+| Minutes removed per energy point | 10 | Game minutes of fatigue removed per point of the item's full energy value. Adjustable from 0–60; zero gives no relief. |
+| Enable food energy efficiency loss | On | Reduce energy gains with consecutive all-nighters. Turn off for full gains while retaining the night count. |
+| Efficiency lost per sleepless night | 10% | Percentage points lost per completed all-nighter, adjustable from 0–100. Zero keeps full efficiency. |
+| Minimum consumable energy efficiency | 25% | Energy efficiency floor, adjustable from 1–100%. Positive-energy items always give at least one point. |
 | Show fatigue bar | On | Show a purple gauge beside health and energy from fatigue level 1. |
 | Show time until next fatigue level | On | Show the game time remaining in the gauge's hover tooltip. |
 | Show red clock warning | Off | Turn the time red from the chosen hour until the next day. Keeps shaking and fatigue bubbles disabled. |
 | Red warning starts at | 04:00 | Choose from 06:00 to the following 05:50, in ten-minute steps. Requires the red warning option. |
 
-Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping and fatigue. Each player chooses their sunrise, gauge, countdown and clock warning settings. Farmhand gameplay preferences apply in their own saves.
+Changes apply without restarting. Select **Save** to keep them. GMCM is optional. In multiplayer, the host controls mod activation, dawn shipping, fatigue and all consumable settings. Each player chooses their sunrise, gauge, countdown and clock warning settings. Farmhand gameplay preferences apply in their own saves.
 
 To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control sunrise, uncheck this option. Without GMCM, launch the game once with ICGNS, close it, then edit `Mods/ICGNS/config.json`:
 
@@ -45,6 +50,11 @@ To let **Dynamic Dawn/Dusk**, **Golden Hours**, or another lighting mod control 
   "EnableSunrise": true,
   "SellAt6AM": false,
   "EnableFatigue": true,
+  "EnableConsumableFatigueRecovery": true,
+  "FatigueRecoveryMinutesPerEnergy": 10,
+  "EnableConsumableEnergyPenalty": true,
+  "ConsumableEnergyLossPerNight": 10,
+  "MinimumConsumableEnergyPercent": 25,
   "ShowFatigueBar": true,
   "ShowFatigueCountdown": true,
   "EnableClockWarning": false,
@@ -91,9 +101,11 @@ The visible **Fatigue** effect shows your level. An optional purple **F** gauge 
 
 Bed sleep or a genuine overnight exhaustion pass-out resets fatigue; the synthetic 6AM transition and dawn shipping do not. Penalties use the normal maximum including other buffs, without permanently changing your base stats. Removing fatigue does not itself grant energy; sleeping uses the game's normal recovery.
 
-Energy-restoring food and drinks reduce fatigue by **ten game minutes per point of the item's energy value**, even when your energy bar is full. Coffee removes **30 minutes**, and Triple Shot Espresso removes **1 hour 20 minutes**. Quality bonuses count. The gauge, countdown and penalties update immediately, and the gauge hides again below level 1. Recovery stops at zero and cannot be banked. Health-only or negative-energy items give no fatigue relief. This applies only while fatigue and the mod are enabled, and only to the player consuming the item.
+By default, energy-restoring food and drinks reduce fatigue by **ten game minutes per point of the item's energy value**, even when your energy bar is full. Coffee removes **30 minutes**, and Triple Shot Espresso removes **1 hour 20 minutes**. Quality bonuses count. The gauge, countdown and penalties update immediately, and the gauge hides again below level 1. Recovery stops at zero and cannot be banked. Health-only or negative-energy items give no fatigue relief. This applies only while fatigue and the mod are enabled, and only to the player consuming the item.
 
-Consecutive all-nighters also reduce the **energy actually restored** by food and drinks: **90% after one night, 80% after two**, then ten percentage points less per night, down to **25% from the eighth night onward**. Gains round to the nearest energy point, with a minimum of one for positive-energy items. Health recovery and fatigue relief keep their full values. This separate night count survives food use, saving and reloading; real sleep or genuine overnight exhaustion resets it. Energy Tonic follows the same reduced recovery. Disabling fatigue or the mod restores normal food energy. The fatigue effect and gauge tooltip show the current recovery percentage when visible. Older fatigue records estimate the initial night count from their saved debt.
+With default settings, consecutive all-nighters also reduce the **energy actually restored** by food and drinks: **90% after one night, 80% after two**, then ten percentage points less per night, down to **25% from the eighth night onward**. Gains round to the nearest energy point, with a minimum of one for positive-energy items. Health recovery and fatigue relief keep their full values. This separate night count survives food use, saving and reloading; real sleep or genuine overnight exhaustion resets it. Energy Tonic follows the same reduced recovery. Disabling fatigue or the mod restores normal food energy. The fatigue effect and gauge tooltip show the current recovery percentage and fatigue relief rate when visible. Older fatigue records estimate the initial night count from their saved debt.
+
+Use the five consumable settings above to switch each effect independently or change its strength. Both require progressive fatigue to be enabled. Changing only these settings retains accumulated fatigue and sleepless nights; re-enabling energy loss applies it to the retained count. Out-of-range manual numeric values are clamped to the menu's limits.
 
 Progress is saved per player, including split-screen players. Reloading preserves the level and partial twelve-hour interval. The counter pauses while disconnected. Disabling fatigue or the whole mod removes its effect and pauses progress. Finishing a night with fatigue disabled clears the counter. Existing saves start tracking from their first all-nighter with this feature installed.
 

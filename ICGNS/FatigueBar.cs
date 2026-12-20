@@ -65,7 +65,8 @@ internal static class FatigueBar
     {
         string label = translation.Get("fatigue.name", new { level = progress.Level });
         string effects = translation.Get("fatigue.description",
-            new { energyPercent = progress.EnergyReductionPercent, speed = progress.SpeedPenalty, foodEnergyPercent = progress.FoodEnergyPercent });
+            new { energyPercent = progress.EnergyReductionPercent, speed = progress.SpeedPenalty, foodEnergyPercent = GameplaySettings.FoodEnergyPercent(progress),
+                recoveryMinutes = GameplaySettings.ConsumableFatigueRecoveryEnabled ? GameplaySettings.FatigueRecoveryMinutesPerEnergy : 0 });
         string text = label + "\n" + effects;
         if (showCountdown && progress.MinutesUntilNextLevel is int remaining)
         {

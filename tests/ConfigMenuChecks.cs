@@ -19,17 +19,25 @@ internal static class ConfigMenuChecks
         ConfigMenuIntegration.Register(api, null!, () => config, () => config = new(), () => saved = true,
             key => "translated " + key, () => changed++);
         check(!api.TitleScreenOnly && api.FieldIds.SequenceEqual(new[]
-            { "EnableMod", "EnableSunrise", "SellAt6AM", "EnableFatigue", "ShowFatigueBar", "ShowFatigueCountdown", "EnableClockWarning", "ClockWarningTime" }),
-            "The master toggle must remain first, with the warning toggle and time together after fatigue options.");
+            { "EnableMod", "EnableSunrise", "SellAt6AM", "EnableFatigue", "EnableConsumableFatigueRecovery", "FatigueRecoveryMinutesPerEnergy",
+                "EnableConsumableEnergyPenalty", "ConsumableEnergyLossPerNight", "MinimumConsumableEnergyPercent",
+                "ShowFatigueBar", "ShowFatigueCountdown", "EnableClockWarning", "ClockWarningTime" }),
+            "The master toggle must remain first, with consumable settings grouped after fatigue activation.");
         var enabled = api.Options[0];
         var sunrise = api.Options[1];
         var shipping = api.Options[2];
         var fatigue = api.Options[3];
-        var fatigueBar = api.Options[4];
-        var countdown = api.Options[5];
-        var warning = api.Options[6];
-        var warningTime = api.Number!;
-        check(enabled.Get() && sunrise.Get() && !shipping.Get() && fatigue.Get() && fatigueBar.Get() && countdown.Get() && !warning.Get(),
+        var recovery = api.Options[4];
+        var penalty = api.Options[5];
+        var fatigueBar = api.Options[6];
+        var countdown = api.Options[7];
+        var warning = api.Options[8];
+        var warningTime = api.Numbers[nameof(ModConfig.ClockWarningTime)];
+        var recoveryRate = api.Numbers[nameof(ModConfig.FatigueRecoveryMinutesPerEnergy)];
+        var lossRate = api.Numbers[nameof(ModConfig.ConsumableEnergyLossPerNight)];
+        var minimum = api.Numbers[nameof(ModConfig.MinimumConsumableEnergyPercent)];
+        check(enabled.Get() && sunrise.Get() && !shipping.Get() && fatigue.Get() && recovery.Get() && penalty.Get()
+            && fatigueBar.Get() && countdown.Get() && !warning.Get(),
             "Dawn shipping and clock warnings must default off; the remaining checkboxes must default on.");
         check(warningTime.Get() == 28 * 60 && warningTime.Min == 360 && warningTime.Max == 1790 && warningTime.Interval == 10,
             "The clock warning slider must default to 4 AM and cover one game day in ten-minute increments.");
@@ -41,6 +49,14 @@ internal static class ConfigMenuChecks
         foreach (var option in api.Options)
             check(option.Name().StartsWith("translated config.") && option.Tooltip().StartsWith("translated config."),
                 "Every checkbox must use translated names and tooltips.");
+        foreach (var option in api.Numbers.Values)
+            check(option.Name().StartsWith("translated config.") && option.Tooltip().StartsWith("translated config."),
+                "Every numeric option must use translated names and tooltips.");
+        check(recoveryRate.Get() == 10 && recoveryRate.Min == 0 && recoveryRate.Max == 60 && recoveryRate.Interval == 1,
+            "Fatigue relief must default to ten minutes per energy point, adjustable from zero to sixty.");
+        check(lossRate.Get() == 10 && lossRate.Min == 0 && lossRate.Max == 100 && lossRate.Interval == 1
+            && minimum.Get() == 25 && minimum.Min == 1 && minimum.Max == 100 && minimum.Interval == 1,
+            "Energy penalty controls must preserve ten points per night and a twenty-five percent floor by default.");
         enabled.Set(false);
         shipping.Set(true);
         fatigue.Set(false);
@@ -54,6 +70,15 @@ internal static class ConfigMenuChecks
         warningTime.Set(27 * 60 + 30);
         check(config.EnableClockWarning && config.ClockWarningTime == 2730 && warningTime.Get() == 1650 && changed == 3,
             "Clock warning changes must apply immediately as personal settings, without publishing host gameplay settings.");
+        recovery.Set(false);
+        recoveryRate.Set(20);
+        penalty.Set(false);
+        lossRate.Set(15);
+        minimum.Set(40);
+        check(!config.EnableConsumableFatigueRecovery && config.FatigueRecoveryMinutesPerEnergy == 20
+            && !config.EnableConsumableEnergyPenalty && config.ConsumableEnergyLossPerNight == 15
+            && config.MinimumConsumableEnergyPercent == 40 && changed == 8,
+            "All five consumable settings must edit the active config immediately and publish host gameplay settings.");
         enabled.Set(true);
         sunrise.Set(false);
         check(!config.EnableSunrise && !sunrise.Get(), "Unchecking sunrise must change the active config immediately.");
@@ -75,7 +100,8 @@ internal static class ConfigMenuChecks
         check(saved, "GMCM Save must invoke configuration persistence.");
         api.Reset!();
         check(config.EnableMod && sunrise.Get() && !shipping.Get() && fatigue.Get() && fatigueBar.Get() && countdown.Get()
-            && !warning.Get() && warningTime.Get() == 1680,
+            && !warning.Get() && warningTime.Get() == 1680 && recovery.Get() && penalty.Get()
+            && recoveryRate.Get() == 10 && lossRate.Get() == 10 && minimum.Get() == 25,
             "Reset must restore defaults through the replacement config instance.");
         sunrise.Set(false);
         shipping.Set(true);
@@ -88,6 +114,25 @@ internal static class ConfigMenuChecks
             "All callbacks must still edit the live config after Reset.");
         check(config.EnableClockWarning && config.ClockWarningTime == 2350 && warningTime.Get() == 1430,
             "The new clock callbacks must edit the replacement config after Reset.");
+        recovery.Set(false);
+        penalty.Set(false);
+        recoveryRate.Set(5);
+        lossRate.Set(20);
+        minimum.Set(50);
+        check(!config.EnableConsumableFatigueRecovery && !config.EnableConsumableEnergyPenalty
+            && config.FatigueRecoveryMinutesPerEnergy == 5 && config.ConsumableEnergyLossPerNight == 20
+            && config.MinimumConsumableEnergyPercent == 50,
+            "All consumable callbacks must still edit the replacement config after Reset.");
+        recoveryRate.Set(-1);
+        lossRate.Set(200);
+        minimum.Set(0);
+        check(config.FatigueRecoveryMinutesPerEnergy == 0 && config.ConsumableEnergyLossPerNight == 100
+            && config.MinimumConsumableEnergyPercent == 1, "Numeric callbacks must clamp out-of-range values.");
+        config.FatigueRecoveryMinutesPerEnergy = 500;
+        config.ConsumableEnergyLossPerNight = -1;
+        config.MinimumConsumableEnergyPercent = 200;
+        check(recoveryRate.Get() == 60 && lossRate.Get() == 0 && minimum.Get() == 100,
+            "GMCM must safely display bounds for manually edited invalid values.");
         config.ClockWarningTime = 430;
         check(warningTime.Get() == 1710, "The slider must also read ordinary 04:30 notation from a manually edited config.");
         config.ClockWarningTime = 2960;
@@ -114,7 +159,7 @@ internal static class ConfigMenuChecks
         internal Action? Reset, Save;
         internal List<Option> Options = new();
         internal List<string> FieldIds = new();
-        internal NumberOption? Number;
+        internal Dictionary<string, NumberOption> Numbers = new();
         internal bool TitleScreenOnly;
 
         public void Register(IManifest mod, Action reset, Action save, bool titleScreenOnly = false)
@@ -131,7 +176,7 @@ internal static class ConfigMenuChecks
             Func<string> name, Func<string>? tooltip = null, int? min = null, int? max = null,
             int? interval = null, Func<int, string>? formatValue = null, string? fieldId = null)
         {
-            Number = new NumberOption(getValue, setValue, name, tooltip!, min, max, interval, formatValue!);
+            Numbers.Add(fieldId!, new NumberOption(getValue, setValue, name, tooltip!, min, max, interval, formatValue!));
             FieldIds.Add(fieldId!);
         }
     }

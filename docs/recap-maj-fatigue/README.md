@@ -73,6 +73,7 @@ Les sauvegardes existantes commencent à suivre la fatigue à partir de leur pre
 - La case **Afficher la barre de fatigue**, activée par défaut dans GMCM, correspond à `ShowFatigueBar: true` dans `config.json`. C'est une préférence visuelle propre à chaque joueur.
 - La case **Afficher le temps avant le prochain palier** (`ShowFatigueCountdown: true`) ajoute le temps de jeu restant dans l'infobulle de la jauge.
 - La case **Activer la fatigue progressive** (`EnableFatigue: true`) contrôle les malus et la progression. En multijoueur, l'hôte décide pour sa partie. Masquer la barre conserve les malus et l'effet natif.
+- Les ajouts non publiés permettent d'activer séparément la récupération de fatigue par les consommables et leur perte d'efficacité énergétique. Trois curseurs règlent les minutes retirées par point d'énergie (0–60, défaut 10), les points de pourcentage perdus par nuit (0–100, défaut 10) et l'efficacité minimale (1–100 %, défaut 25 %). L'hôte contrôle ces cinq réglages ; les changements sont immédiats et conservent les compteurs. Les infobulles affichent les taux actifs.
 - Les données et l'affichage sont séparés par joueur et par écran. Les nuits mixtes ont été vérifiées en LAN avec deux processus. L'écran partagé reste à vérifier.
 
 ## Contenu du dossier

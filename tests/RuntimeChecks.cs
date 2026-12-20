@@ -30,6 +30,7 @@ internal static class RuntimeChecks
         ActualGamePatches();
         DungeonChecks.Run(Check);
         ConfigMenuChecks.Run(gamePath, Check);
+        GameplaySettingsChecks.Run(Check);
         ClockWarningChecks.Run(Check);
         GameplayChecks.Run(Check);
         MultiplayerNightChecks.Run(Check);
@@ -55,6 +56,15 @@ internal static class RuntimeChecks
         Check(defaults.EnableMod && !defaults.SellAt6AM, "The mod must default on and dawn shipping off for existing configs.");
         Check(defaults.EnableFatigue && defaults.ShowFatigueBar && defaults.ShowFatigueCountdown,
             "Existing configs must enable fatigue, the bar and the countdown by default.");
+        Check(defaults.EnableConsumableFatigueRecovery && defaults.FatigueRecoveryMinutesPerEnergy == 10
+            && defaults.EnableConsumableEnergyPenalty && defaults.ConsumableEnergyLossPerNight == 10
+            && defaults.MinimumConsumableEnergyPercent == 25, "Existing configs must retain the current consumable balance by default.");
+        ModConfig food = JsonSerializer.Deserialize<ModConfig>(JsonSerializer.Serialize(new ModConfig
+            { EnableConsumableFatigueRecovery = false, FatigueRecoveryMinutesPerEnergy = 0,
+                EnableConsumableEnergyPenalty = false, ConsumableEnergyLossPerNight = 0, MinimumConsumableEnergyPercent = 100 }))!;
+        Check(!food.EnableConsumableFatigueRecovery && food.FatigueRecoveryMinutesPerEnergy == 0
+            && !food.EnableConsumableEnergyPenalty && food.ConsumableEnergyLossPerNight == 0
+            && food.MinimumConsumableEnergyPercent == 100, "Consumable toggles and numeric preferences must survive configuration persistence.");
         ModConfig fatigueOff = JsonSerializer.Deserialize<ModConfig>("{\"EnableFatigue\":false,\"ShowFatigueBar\":false,\"ShowFatigueCountdown\":false}")!;
         Check(!fatigueOff.EnableFatigue && !fatigueOff.ShowFatigueBar && !fatigueOff.ShowFatigueCountdown,
             "Each fatigue setting must be able to persist an explicit off value.");

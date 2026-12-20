@@ -110,7 +110,8 @@ internal static class GamePatches
 
     internal static void ApplyTonicRefill(Farmer farmer, float energy)
     {
-        if (farmer != Game1.player || !GameplaySettings.FatigueEnabled || Fatigue.Read(farmer) is not { SleeplessNights: > 0 })
+        if (farmer != Game1.player || !GameplaySettings.ConsumableEnergyPenaltyEnabled
+            || Fatigue.Read(farmer) is not { } progress || GameplaySettings.FoodEnergyPercent(progress) == 100)
             farmer.Stamina = energy;
     }
 

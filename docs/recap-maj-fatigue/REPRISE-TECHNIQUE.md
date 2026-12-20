@@ -46,10 +46,13 @@ Palier = AwakeMinutes / 720, division entière
 Réduction d'énergie (%) = min(Palier, 5) × 10
 Malus de vitesse = min(max(Palier - 2, 0), 8) × 0,25
 Malus d'énergie = plancher(maximum normal × réduction / 100)
-Énergie rendue par les consommables (%) = max(25, 100 − min(SleeplessNights, 8) × 10)
+Énergie rendue par les consommables (%) = max(MinimumConsumableEnergyPercent, 100 − SleeplessNights × ConsumableEnergyLossPerNight)
+Fatigue retirée = énergie nominale × FatigueRecoveryMinutesPerEnergy
 ```
 
 Le premier passage à l'aube crée un compteur à zéro. Le numéro de palier continue d'augmenter lorsque les malus sont plafonnés. Le compteur est borné pour éviter un dépassement numérique.
+
+Les deux effets des consommables ont des interrupteurs indépendants dans GMCM. Désactiver la perte d'efficacité donne 100 % d'énergie ; désactiver la récupération donne zéro minute retirée. Les valeurs par défaut restent 10 minutes, 10 points par nuit et 25 % minimum. Les paramètres sont bornés et synchronisés depuis l'hôte via `GameplaySettings`. Les changements de paramètres conservent les compteurs.
 
 L'horloge absolue est calculée ainsi :
 
